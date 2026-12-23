@@ -66,8 +66,8 @@ msgstr "Fechar"
 msgid "Connect"
 msgstr "Conectar"
 
-msgid "Connected"
-msgstr "Conectada"
+msgid "Ready to print"
+msgstr "Pronta para imprimir"
 
 msgid "Connected to %s"
 msgstr "Conectada a %s"
@@ -153,8 +153,8 @@ msgstr "Minha impressora não aparece"
 msgid "No connection to your site"
 msgstr "Sem conexão com o site"
 
-msgid "No connection to your site. Orders will print when it is back."
-msgstr "Sem conexão com o site. Os pedidos serão impressos quando ela voltar."
+msgid "Orders are not printing. They will print when the connection is back."
+msgstr "Os pedidos não estão saindo. Eles serão impressos quando a conexão voltar."
 
 msgid "No orders in the queue. New orders show up here."
 msgstr "Nenhum pedido na fila. Pedidos novos aparecem aqui."
@@ -232,7 +232,7 @@ msgid "Print all"
 msgstr "Imprimir todos"
 
 msgid "Print as"
-msgstr "Imprimir como"
+msgstr "Tipo de impressão"
 
 msgid "Print new orders automatically"
 msgstr "Imprimir pedidos novos automaticamente"
@@ -276,11 +276,11 @@ msgstr "Entrega"
 msgid "Show all devices"
 msgstr "Mostrar todos os aparelhos"
 
-msgid "Skip"
-msgstr "Pular"
+msgid "Don’t print"
+msgstr "Não imprimir"
 
-msgid "Skipped"
-msgstr "Pulado"
+msgid "Not printed"
+msgstr "Não impresso"
 
 msgid "Start"
 msgstr "Iniciar"
@@ -289,7 +289,7 @@ msgid "Starting…"
 msgstr "Iniciando…"
 
 msgid "Stopped"
-msgstr "Parada"
+msgstr "Estação parada"
 
 msgid "Stopped: another device is printing"
 msgstr "Parada: outro aparelho está imprimindo"
@@ -410,3 +410,24 @@ msgstr "✗ NÃO IMPRESSO"
 
 msgid "The site took too long to answer, and the browser no longer let this page open the app. Press Print again."
 msgstr "O site demorou a responder, e o navegador não deixou mais esta página abrir o aplicativo. Aperte Imprimir de novo."
+
+msgid "Keep this page open and the screen on. It beeps when something needs you."
+msgstr "Deixe esta página aberta e a tela acesa. Ela apita quando precisar de você."
+
+msgid "Set up this device: 1. Choose how it prints, below. 2. Press Test print. 3. Press Start."
+msgstr "Prepare este aparelho: 1. Escolha abaixo como ele imprime. 2. Aperte Imprimir teste. 3. Aperte Iniciar."
+
+msgid "Automatic printing is off. New orders will not print by themselves."
+msgstr "A impressão automática está desligada. Os pedidos novos não vão sair sozinhos."
+
+msgid "Turn it on"
+msgstr "Ligar"
+
+msgid "Waiting for new orders."
+msgstr "Esperando novos pedidos."
+
+msgid "skipped"
+msgstr "pulado"
+
+msgid "Experimental: works with a simulated printer, not yet confirmed on real ones. Run a test print first."
+msgstr "Experimental: funciona com impressora simulada, ainda sem confirmação em impressoras reais. Imprima um teste antes."

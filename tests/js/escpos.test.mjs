@@ -63,13 +63,13 @@ test('missing parts leave no empty labels', () => {
 	assert.doesNotMatch(out, /-{32}\n-{32}/);
 });
 
-test('bytes: resets the printer, plain ASCII only, big service', () => {
+test('bytes: resets the printer, plain ASCII only, big number and service', () => {
 	const bytes = ticketToBytes(ticket({ note: { label: 'Note', value: 'a\x1bp\x00\x19 açaí 🍕' } }), { columns: 32 });
 	assert.deepEqual([...bytes.slice(0, 2)], [0x1b, 0x40]);
 	const { printed, sizes } = parse(bytes);
 	assert.ok(printed.every((b) => b < 0x80 && (b >= 0x20 || b === 0x0a || b === 0x0d)));
-	const big = sizes.find((s) => s.size === 0x11);
-	assert.ok(String.fromCharCode(...printed.slice(big.at)).trimStart().startsWith('DELIVERY'));
+	const big = sizes.filter((s, i) => s.size === 0x11 && sizes[i + 1]?.at !== s.at).map((s) => String.fromCharCode(...printed.slice(s.at)).trim().split(/\s/)[0]);
+	assert.deepEqual(big, ['#1042', 'DELIVERY']);
 	assert.match(Buffer.from(bytes).toString('latin1'), /\x1dV\x00[\r\n]*$/, 'ends by cutting');
 });
 

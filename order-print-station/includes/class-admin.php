@@ -73,7 +73,7 @@ final class Admin {
 	/** Every text of the station page. */
 	private static function strings(): array {
 		return array(
-			'status_connected'      => __( 'Connected', 'order-print-station' ),
+			'status_connected'      => __( 'Ready to print', 'order-print-station' ),
 			/* translators: %s: printer name. */
 			'status_connected_to'   => __( 'Connected to %s', 'order-print-station' ),
 			'status_no_printer'     => __( 'Printer not connected', 'order-print-station' ),
@@ -88,6 +88,11 @@ final class Admin {
 			'change_printer'        => __( 'Change printer', 'order-print-station' ),
 			'connect'               => __( 'Connect', 'order-print-station' ),
 			'auto'                  => __( 'Print new orders automatically', 'order-print-station' ),
+			'keep_open'             => __( 'Keep this page open and the screen on. It beeps when something needs you.', 'order-print-station' ),
+			'first_steps'           => __( 'Set up this device: 1. Choose how it prints, below. 2. Press Test print. 3. Press Start.', 'order-print-station' ),
+			'alert_auto_off'        => __( 'Automatic printing is off. New orders will not print by themselves.', 'order-print-station' ),
+			'turn_on'               => __( 'Turn it on', 'order-print-station' ),
+			'waiting_orders'        => __( 'Waiting for new orders.', 'order-print-station' ),
 			'no_jobs'               => __( 'No orders in the queue. New orders show up here.', 'order-print-station' ),
 			/* translators: %s: device name. */
 			'busy'                  => __( '%s is printing now. Only one device prints at a time.', 'order-print-station' ),
@@ -95,7 +100,7 @@ final class Admin {
 			'alert_replaced'        => __( 'Another device took over. This one stopped printing.', 'order-print-station' ),
 			'alert_logged_out'      => __( 'You were logged out, and orders are not printing. Log in again and come back to this page.', 'order-print-station' ),
 			'log_in'                => __( 'Log in', 'order-print-station' ),
-			'alert_offline'         => __( 'No connection to your site. Orders will print when it is back.', 'order-print-station' ),
+			'alert_offline'         => __( 'Orders are not printing. They will print when the connection is back.', 'order-print-station' ),
 			'alert_no_printer'      => __( 'The printer is not connected. Turn it on and keep it close. If it does not come back by itself, press Connect.', 'order-print-station' ),
 			/* translators: %s: always 1. */
 			'alert_old_one'         => __( '%s order has waited more than 30 minutes. Print it now?', 'order-print-station' ),
@@ -106,7 +111,7 @@ final class Admin {
 			'use_image'             => __( 'Use image mode', 'order-print-station' ),
 			'print'                 => __( 'Print', 'order-print-station' ),
 			'reprint'               => __( 'Reprint', 'order-print-station' ),
-			'skip'                  => __( 'Skip', 'order-print-station' ),
+			'skip'                  => __( 'Don’t print', 'order-print-station' ),
 			'try_again'             => __( 'Try again', 'order-print-station' ),
 			'state_waiting'         => __( 'Waiting', 'order-print-station' ),
 			'state_sending'         => __( 'Sending…', 'order-print-station' ),
@@ -114,7 +119,8 @@ final class Admin {
 			'state_needs_tap'       => __( 'Press Print', 'order-print-station' ),
 			'state_retrying'        => __( 'Did not go through. Trying again.', 'order-print-station' ),
 			'state_failed'          => __( '✗ NOT PRINTED', 'order-print-station' ),
-			'state_dismissed'       => __( 'Skipped', 'order-print-station' ),
+			'state_dismissed'       => __( 'Not printed', 'order-print-station' ),
+			'reason_skipped'        => __( 'skipped', 'order-print-station' ),
 			'reason_cancelled'      => __( 'the order was cancelled', 'order-print-station' ),
 			'reason_missing'        => __( 'the order was deleted', 'order-print-station' ),
 			/* translators: 1: order number, 2: state, such as "Sent to printer". */
@@ -122,6 +128,7 @@ final class Admin {
 			'how_to_print'          => __( 'How this device prints', 'order-print-station' ),
 			'needs_https'           => __( 'Bluetooth and USB only work on pages with HTTPS.', 'order-print-station' ),
 			'experimental'          => __( 'Experimental', 'order-print-station' ),
+			'experimental_help'     => __( 'Experimental: works with a simulated printer, not yet confirmed on real ones. Run a test print first.', 'order-print-station' ),
 			'method_bluetooth'      => __( 'Bluetooth', 'order-print-station' ),
 			'method_bluetooth_help' => __( 'For printers with Bluetooth Low Energy (BLE). Prints by itself. Chrome asks for the printer again each time this page is reloaded.', 'order-print-station' ),
 			'method_serial'         => __( 'USB or serial port', 'order-print-station' ),

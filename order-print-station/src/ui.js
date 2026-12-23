@@ -26,7 +26,7 @@ function area(node) {
 		shown = now;
 		const key = node.contains(document.activeElement) ? document.activeElement.dataset.key : null;
 		node.replaceChildren(...[build()].flat().filter(Boolean));
-		if (key) (node.querySelector(`[data-key="${key}"]`) ?? node.querySelector('button, a, input, select'))?.focus();
+		if (key) (node.querySelector(`[data-key="${key}"]`) ?? node.querySelector('[tabindex="-1"], button, a, input, select'))?.focus();
 	};
 }
 
@@ -56,7 +56,7 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		live: h('div', { class: 'screen-reader-text', 'aria-live': 'polite' }),
 	};
 	root.classList.add('opstation');
-	root.replaceChildren(nodes.header, nodes.live, nodes.alerts, nodes.test, nodes.auto, nodes.panel, nodes.jobs);
+	root.replaceChildren(nodes.header, nodes.live, nodes.alerts, nodes.test, nodes.auto, nodes.jobs, nodes.panel);
 	const areas = Object.fromEntries(['header', 'alerts', 'test', 'auto', 'jobs', 'panel'].map((name) => [name, area(nodes[name])]));
 
 	const say = (message) => {
@@ -164,25 +164,25 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		return ['good', getTransport().name ? s('status_connected_to', getTransport().name) : s('status_connected')];
 	}
 
+	let toldStatus;
 	function renderHeader() {
 		const [tone, text] = status();
+		if (toldStatus && toldStatus !== text) nodes.live.textContent = text;
+		toldStatus = text;
 		const transport = getTransport();
 		const canStart = ['idle', 'offline', 'logged_out'].includes(state.phase) && !local.busyName;
 		const running = state.phase === 'running';
-		const detachable = transport?.connected && ['bluetooth', 'serial'].includes(transport.method);
-		areas.header([tone, text, canStart, running, detachable, local.panel, local.starting, Boolean(transport), local.test === 'printing'], () => [
-			h('p', { class: `opstation-status is-${tone}` }, text),
+		areas.header([tone, text, canStart, running, local.panel, local.starting, Boolean(transport), local.test === 'printing'], () => [
+			h('div', { class: 'opstation-now' },
+				h('p', { class: `opstation-status is-${tone}`, tabIndex: -1 }, text),
+				tone === 'good' && h('p', { class: 'opstation-hint' }, s('keep_open'))),
 			h('div', { class: 'opstation-actions' },
-				canStart && state.phase === 'idle' && button('start', local.starting ? s('starting') : s('start'), () => start(), { primary: true, disabled: !transport || local.starting }),
-				detachable && button('disconnect', s('disconnect'), () => transport.disconnect().then(render)),
-				detachable && button('change', s('change_printer'), async () => {
-					await transport.disconnect();
-					connect();
-				}),
+				canStart && transport && state.phase === 'idle' && button('start', local.starting ? s('starting') : s('start'), () => start(), { primary: true, disabled: local.starting }),
 				transport && button('test', s('test'), testPrint, { disabled: local.test === 'printing' }),
 				button('panel', s('printer'), () => {
 					local.panel = !local.panel;
 					render();
+					if (local.panel) nodes.panel.scrollIntoView();
 				}, { 'aria-expanded': String(local.panel) })),
 		]);
 	}
@@ -192,6 +192,8 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		const add = (tone, text, ...actions) => list.push({ tone, text, actions });
 		if (local.message) add('error', local.message);
 		if (state.refused) add('error', state.refused);
+		if (!getTransport()) add('info', s('first_steps'));
+		if (state.phase === 'running' && state.settings && !state.settings.auto) add('warning', s('alert_auto_off'), ['turn-on', s('turn_on'), () => controller.saveSettings({ auto: true })]);
 		if (local.busyName !== null) add('warning', s('busy', local.busyName), ['takeover', s('take_over'), () => start(true)]);
 		if (state.phase === 'logged_out') add('error', s('alert_logged_out'), ['login', s('log_in'), () => window.open(config.urls.login, '_blank')]);
 		if (state.phase === 'offline') add('error', s('alert_offline'));
@@ -236,7 +238,7 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 	}
 
 	const jobText = (job) => {
-		const reason = job.state === 'dismissed' ? { order_cancelled: s('reason_cancelled'), order_missing: s('reason_missing') }[job.error_code] : '';
+		const reason = job.state === 'dismissed' ? { order_cancelled: s('reason_cancelled'), order_missing: s('reason_missing') }[job.error_code] ?? s('reason_skipped') : '';
 		return s(`state_${job.state}`) + (reason ? ` (${reason})` : '');
 	};
 
@@ -249,9 +251,12 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 
 	function renderJobs() {
 		announce();
-		areas.jobs([state.phase === 'running', state.jobs.map((job) => [job.id, job.state, job.error_code, job.order_number])], () => {
-			if (!state.jobs.length) return h('p', { class: 'opstation-empty' }, s('no_jobs'));
-			return h('ul', {}, state.jobs.map((job) => {
+		const waiting = state.phase === 'running' && state.settings?.auto;
+		areas.jobs([state.phase === 'running', waiting, Boolean(getTransport()), state.jobs.map((job) => [job.id, job.state, job.error_code, job.order_number])], () => {
+			if (!state.jobs.length) return getTransport() ? h('p', { class: 'opstation-empty' }, s(waiting ? 'waiting_orders' : 'no_jobs')) : [];
+			// What needs a person comes first, or newer orders would push it off the screen.
+			const urgent = (job) => ['failed', 'needs_tap'].includes(job.state);
+			return h('ul', {}, [...state.jobs.filter(urgent), ...state.jobs.filter((job) => !urgent(job))].map((job) => {
 				const number = job.edit_url ? h('a', { href: job.edit_url, target: '_blank', rel: 'noopener' }, `#${job.order_number}`) : `#${job.order_number}`;
 				return h('li', { class: `opstation-job is-${job.state}` },
 					h('strong', { class: 'opstation-number' }, number),
@@ -294,7 +299,7 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 				return h('label', { class: 'opstation-method' }, input, h('span', {}, h('strong', {}, s(`method_${id}`)), ' ', id !== 'system' && h('em', {}, s('experimental')), h('br'), s(`method_${id}_help`)));
 			});
 			return [
-				h('fieldset', {}, h('legend', {}, s('how_to_print')), radios, !env.isSecureContext && h('p', {}, s('needs_https'))),
+				h('fieldset', {}, h('legend', {}, s('how_to_print')), radios, h('p', { class: 'opstation-hint' }, s('experimental_help')), !env.isSecureContext && h('p', {}, s('needs_https'))),
 				method && h('fieldset', {}, h('legend', {}, s('this_device')),
 					select('paper', s('paper'), paper, [[58, '58 mm'], [80, '80 mm']], (v) => update(v === '80' ? { paper: 80, columns: 48 } : { paper: 58, columns: 32 })),
 					method !== 'system' && select('mode', s('mode'), mode, [['text', s('mode_text')], ['image', s('mode_image')]], (v) => update({ mode: v })),
@@ -306,7 +311,13 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 						method === 'bluetooth' && button('not-listed', s('not_listed'), () => {
 							local.test = 'not_listed';
 							render();
-						}))),
+						})),
+					['bluetooth', 'serial'].includes(method) && connected && h('p', { class: 'opstation-actions' },
+						button('change', s('change_printer'), async () => {
+							await getTransport().disconnect();
+							connect();
+						}),
+						button('disconnect', s('disconnect'), () => getTransport().disconnect().then(render)))),
 				settings && h('fieldset', {}, h('legend', {}, s('whole_shop')),
 					check('on-hold', s('print_on_hold'), settings.statuses.includes('on-hold'), (v, input) => save(input, { statuses: v ? ['processing', 'on-hold'] : ['processing'] }, () => state.settings.statuses.includes('on-hold'))),
 					check('email', s('email_alert'), settings.email_alert, (v, input) => save(input, { email_alert: v }, () => state.settings.email_alert))),

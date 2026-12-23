@@ -35,13 +35,29 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	const order = async (body = { status: 'processing' }) => (await control('order', body)).id;
 	const live = async () => call('Settings', 'update', { auto: true }, now() - 5);
 
-	t.section('station: a new order');
 	const c1 = await context();
+
+	t.section('station: first visit');
+	const fresh = await c1.newPage();
+	await fresh.addInitScript(() => localStorage.setItem('opstation-device', '{"method":""}'));
+	await fresh.goto(url);
+	await fresh.getByText('Choose how it prints').waitFor();
+	t.eq(await key(fresh, 'start').count(), 0, 'says what to do first, instead of a button that does nothing');
+	await key(fresh, 'method-bluetooth').check();
+	await key(fresh, 'start').waitFor();
+	t.ok(true, 'Start shows up once it can work');
+	await fresh.close();
+
+	t.section('station: a new order');
 	let page = await open(c1);
 	await page.locator('.opstation-empty').waitFor();
-	await key(page, 'auto').check();
-	t.ok(await until(page, () => true) && await key(page, 'auto').isChecked(), 'automatic printing is one click');
 	await start(page);
+	await page.getByText('Automatic printing is off').waitFor();
+	t.ok(true, 'started with automatic printing off, it says that orders will not print');
+	await key(page, 'turn-on').click();
+	await page.getByText('Automatic printing is off').waitFor({ state: 'detached' });
+	t.ok(await key(page, 'auto').isChecked(), 'and turns it on with one click');
+	t.ok(await page.getByText('Keep this page open').isVisible(), 'says that the page has to stay open');
 	const id = await order();
 	t.ok(await count(page, 1, 15_000), 'prints within 15 s');
 	t.ok((await printed(page))[0].includes(`#${id}`), 'the ticket has the order number');
@@ -72,6 +88,9 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	const announced = await page.locator('.opstation [aria-live]').textContent();
 	t.ok(announced.includes(`#${bad}`) && announced.includes('NOT PRINTED'), 'announced to screen readers');
 	await page.evaluate(() => window.__printer.stop());
+	const newer = await order();
+	await row(page, newer).getByText('Sent to printer').waitFor({ timeout: 20_000 * slow });
+	t.ok((await page.locator('.opstation-job').first().textContent()).includes(`#${bad}`), 'stays on top when newer orders arrive');
 	const before = (await printed(page)).length;
 	await row(page, bad).getByRole('button', { name: 'Try again' }).click();
 	t.ok(await count(page, before + 1), 'Try again prints it');
@@ -82,12 +101,12 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	const waiting = await order();
 	await row(page, waiting).waitFor({ timeout: 20_000 * slow });
 	t.ok((await row(page, waiting).textContent()).includes('Waiting'), 'the order waits');
-	await row(page, waiting).getByRole('button', { name: 'Skip' }).click();
-	await row(page, waiting).getByText('Skipped').waitFor();
+	await row(page, waiting).getByRole('button', { name: 'Don’t print' }).click();
+	await row(page, waiting).getByText('Not printed (skipped)').waitFor();
 	t.ok(true, 'Skip ends it');
 	await page.evaluate(() => window.__printer.restore());
 	await page.locator('.opstation-status.is-good').waitFor({ timeout: 20_000 * slow });
-	t.eq(/\bprinted\b/i.test((await page.locator('#opstation-root').innerText()).replace(/NOT PRINTED/g, '')), false, 'never claims an order was printed');
+	t.eq(/\bprinted\b/i.test((await page.locator('#opstation-root').innerText()).replace(/not printed/gi, '')), false, 'never claims an order was printed');
 
 	t.section('station: size, keyboard and focus');
 	await key(page, 'panel').click();
@@ -176,9 +195,9 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	await later.evaluate(() => { window.__calls = 0; window.print = () => { window.__calls++; }; });
 	await key(later, 'method-system').check();
 	const tapped = await order();
-	await row(later, tapped).getByRole('button', { name: 'Print' }).waitFor({ timeout: 20_000 * slow });
+	await row(later, tapped).locator('[data-key^="tap-"]').waitFor({ timeout: 20_000 * slow });
 	t.eq(await later.evaluate(() => window.__calls), 0, 'waits for a tap');
-	await row(later, tapped).getByRole('button', { name: 'Print' }).click();
+	await row(later, tapped).locator('[data-key^="tap-"]').click();
 	await row(later, tapped).getByText('Sent to printer').waitFor();
 	t.eq(await later.evaluate(() => window.__calls), 1, 'one print window per tap');
 	await later.emulateMedia({ media: 'print' });

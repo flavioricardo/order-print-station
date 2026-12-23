@@ -12,9 +12,11 @@ Print new WooCommerce orders on the thermal printer you already have, straight f
 
 == Description ==
 
-You open the Print Station page in wp-admin, on the phone, tablet or computer that sits next to your printer, and press Start. From then on, new orders come out on paper.
+You open the Print Station page in wp-admin, on the phone, tablet or computer that sits next to your printer, turn on automatic printing and press Start. From then on, new orders come out on paper while the page stays open.
 
 It is made for small shops, restaurants and kitchens with a 58 mm or 80 mm receipt printer. Everything is free: there is no Pro version and no account to create.
+
+**Before you install:** you need Chrome or Edge on the device next to the printer, and a site with HTTPS. On an iPhone or iPad only the system print window works, with one tap per order. Bluetooth, USB and RawBT are experimental, so run the test print first.
 
 = What you get =
 
@@ -68,6 +70,15 @@ The warning e-mail goes to whoever receives WooCommerce's New order e-mail, sent
 3. Choose how that device prints, then press Test print and answer what came out.
 4. Turn on "Print new orders automatically". Orders placed before that are left alone.
 5. Press Start and leave the page open.
+
+== Screenshots ==
+
+1. The Print Station with a printer connected. Orders print by themselves, and any of them can be printed again.
+2. The ticket, on 58 mm paper.
+3. An order that did not print stays on top, in red, until somebody deals with it.
+4. Each device chooses how it prints.
+5. The test print asks what came out and suggests what to change.
+6. The Print ticket button on the order screen.
 
 == Frequently Asked Questions ==
 

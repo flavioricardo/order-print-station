@@ -12,7 +12,7 @@ export function blocks(ticket) {
 		[
 			...marks,
 			line(ticket.shop, { align: 'center', bold: true }),
-			line(`#${ticket.number}`, { align: 'center', bold: true }),
+			line(`#${ticket.number}`, { align: 'center', bold: true, big: true }),
 			line(ticket.datetime, { align: 'center' }),
 		],
 		// Only on the test print: what fits a line, and the letters of the shop.

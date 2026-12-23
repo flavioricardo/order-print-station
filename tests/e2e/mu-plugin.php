@@ -131,6 +131,17 @@ function e2e_plugin_log(): string {
 	return implode( "\n", preg_grep( '/order-print-station|OrderPrintStation|opstation/i', explode( "\n", $log ) ) );
 }
 
+// After the 'translate' control, 'e2e_translated' keeps the plugin in Portuguese on every page.
+add_action(
+	'init',
+	static function () {
+		if ( get_option( 'e2e_translated' ) ) {
+			load_textdomain( 'order-print-station', get_temp_dir() . 'opstation-e2e.mo' );
+		}
+	},
+	1
+);
+
 add_action(
 	'wp_loaded',
 	static function () {
@@ -162,7 +173,7 @@ add_action(
 				if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}opstation_jobs'" ) ) {
 					$wpdb->query( "DELETE FROM {$wpdb->prefix}opstation_jobs" );
 				}
-				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale' ) as $name ) {
+				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale', 'e2e_translated' ) as $name ) {
 					delete_option( $name );
 				}
 				break;
