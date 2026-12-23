@@ -4,6 +4,7 @@ error_reporting( E_ALL );
 ini_set( 'display_errors', '1' );
 
 define( 'ABSPATH', '/tmp/' );
+define( 'DAY_IN_SECONDS', 86400 );
 $GLOBALS['t_pass'] = 0;
 $GLOBALS['t_fail'] = 0;
 

@@ -40,3 +40,15 @@ add_action(
 		}
 	}
 );
+
+register_activation_hook( __FILE__, array( Queue::class, 'install' ) );
+
+add_action(
+	'plugins_loaded',
+	static function () {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			return;
+		}
+		Queue::maybe_install();
+	}
+);
