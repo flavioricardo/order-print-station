@@ -66,6 +66,8 @@ final class Ticket {
 		$total   = self::line( __( 'Total', 'order-print-station' ), '' );
 		$payment = null;
 		foreach ( $order->get_order_item_totals() as $key => $row ) {
+			// After a partial refund the total comes with the old amount struck through.
+			$row['value'] = preg_replace( '#<del\b.*?</del>#s', '', (string) $row['value'] );
 			$line = self::line( rtrim( self::plain( (string) $row['label'] ), ': ' ), self::plain( (string) $row['value'] ) );
 			if ( 'order_total' === $key ) {
 				$total = $line;

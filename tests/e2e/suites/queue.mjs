@@ -78,6 +78,33 @@ export default async function ({ t, control, call }) {
 	t.eq((await q('claim', 's1', T, { job_id: w.id, include_tap: true })).id, w.id, 'prints with the tap');
 	t.eq(await q('dismiss', w.id, 'x', T), false, 'a job being sent cannot be skipped');
 
+	t.section('queue: the duplicate mark');
+	for (const [error, mark] of [['tap_expired', 0], ['not_connected', 0], ['ticket_error', 0], ['timeout', 1], ['write_failed', 1]]) {
+		await control('reset');
+		await q('enqueue', 15, 'auto', T);
+		const j = await q('claim', 's1', T);
+		await q('finish', j.id, j.token, false, error, T);
+		t.eq((await q('visible', T))[0].maybe_printed, mark, `${error}: ${mark ? 'may be on paper' : 'nothing reached the printer'}`);
+	}
+	const risky = (await q('visible', T))[0];
+	const tapless = await q('claim', 's1', T);
+	await q('finish', tapless.id, tapless.token, false, 'not_connected', T);
+	t.eq((await q('visible', T))[0].maybe_printed, 1, 'a mark is never taken back');
+	await q('dismiss', risky.id, 'skipped', T);
+	const anew = await q('enqueue', 15, 'manual', T);
+	t.eq([anew.source, anew.maybe_printed], ['manual', 1], 'skipping a doubtful job and printing by hand keeps the mark');
+
+	t.section('queue: an order cancelled by mistake');
+	await control('reset');
+	const lost = await q('enqueue', 16, 'auto', T);
+	await q('dismiss', lost.id, 'order_cancelled', T);
+	t.eq(await q('without_job', [16]), [16], 'the sweep sees it again');
+	const back = await q('enqueue', 16, 'auto', T + 5);
+	t.eq([back?.id, back?.state, back?.created_at], [lost.id, 'waiting', T + 5], 'comes back when the order does');
+	t.eq(await q('enqueue', 16, 'auto', T + 6), null, 'once');
+	await q('dismiss', lost.id, 'skipped', T);
+	t.eq(await q('enqueue', 16, 'auto', T + 7), null, 'what someone skipped stays skipped');
+
 	t.section('queue: order');
 	await control('reset');
 	const first = await q('enqueue', 21, 'auto', T);

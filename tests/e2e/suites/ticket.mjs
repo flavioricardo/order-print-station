@@ -50,6 +50,9 @@ export default async function ({ t, control, call }) {
 		t.eq([pickup.service, pickup.service_label], ['pickup', 'PICKUP'], method);
 		t.eq(pickup.customer.map((r) => r.label), ['Customer', 'Phone'], `${method} needs no address`);
 	}
+	const part = await make({ status: 'processing', items: [{ name: 'Soda', qty: 1, total: 51 }] });
+	await control('refund', { id: part.id, amount: 10 });
+	t.eq((await call('Ticket', 'build', { __order: part.id })).total.value, '$41.00', 'after a partial refund, only the amount due');
 	const bare = (await make({})).ticket;
 	t.eq([bare.service, bare.service_label, bare.note, bare.payment], [null, '', null, null], 'no shipping, note or payment');
 	t.eq((await make({ currency: 'EUR' })).ticket.items[0].total, '€10.00', 'currency of the order');

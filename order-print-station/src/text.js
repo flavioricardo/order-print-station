@@ -15,7 +15,8 @@ function convert(text, currency) {
 	let out = String(text);
 	const { code, symbol } = currency ?? {};
 	if (symbol && /[^\x00-\x7f]/.test(symbol)) {
-		const sign = escapeRegExp(symbol);
+		// A sign made of letters, such as zł, is also part of ordinary names.
+		const sign = /\p{L}/u.test(symbol) ? `(?<!\\p{L})${escapeRegExp(symbol)}(?!\\p{L})` : escapeRegExp(symbol);
 		out = out
 			.replace(new RegExp(`(?<=\\d)${sign}`, 'gu'), ` ${code}`)
 			.replace(new RegExp(`${sign}(?=\\d)`, 'gu'), `${code} `)

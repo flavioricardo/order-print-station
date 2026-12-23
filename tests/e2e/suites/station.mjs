@@ -198,6 +198,35 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	await order();
 	t.ok(await count(blocked, 1, 25_000), 'orders still print');
 
+	t.section('station: a setting that was not saved');
+	const box = key(blocked, 'auto');
+	t.ok(await box.isChecked(), 'on');
+	await c2.route('**/order-print-station/v1/settings*', (route) => route.abort());
+	await box.click();
+	t.ok(await until(blocked, () => document.querySelector('[data-key="auto"]').checked), 'goes back to what the shop has');
+	await c2.unroute('**/order-print-station/v1/settings*');
+
+	t.section('station: screen lock');
+	const lamp = await c2.newPage();
+	await lamp.addInitScript(() => {
+		window.__locks = [];
+		Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => {
+			const lock = { released: false };
+			window.__locks.push(lock);
+			return lock;
+		} } });
+	});
+	await lamp.goto(url);
+	await key(lamp, 'start').click();
+	await key(lamp, 'takeover').or(lamp.locator('.opstation-status.is-good, .opstation-status.is-bad')).first().waitFor();
+	t.eq(await lamp.evaluate(() => window.__locks.length), 1, 'asked for once');
+	await c2.setOffline(true);
+	await lamp.getByText('No connection to your site').first().waitFor({ timeout: 25_000 * slow });
+	// Going to another app and back: the browser drops the lock and says so.
+	await lamp.evaluate(() => { window.__locks[0].released = true; document.dispatchEvent(new Event('visibilitychange')); });
+	await c2.setOffline(false);
+	t.ok(await until(lamp, () => window.__locks.length > 1), 'asked for again when the connection is back');
+
 	t.eq([...outside], [], 'nothing leaves the site');
 	await c1.close();
 	await c2.close();

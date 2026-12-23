@@ -316,3 +316,26 @@ test('tells listeners about every change', async () => {
 	await c.tick();
 	assert.equal(changes, before);
 });
+
+test('orders parked for a tap print when the printer needs none', async () => {
+	const api = fakeApi([job(1, 'needs_tap'), job(2)]);
+	const t = fakeTransport();
+	const c = make(api, t);
+	await c.start();
+	assert.deepEqual([t.printed.sort(), c.state.alarm], [['1', '2'], false]);
+});
+
+test('a refused action says why and is not a lost connection', async () => {
+	const api = fakeApi([job(1, 'sent')]);
+	const c = make(api, fakeTransport());
+	await c.start();
+	api.fail.print = { times: 1, error: () => http(404, 'Order not found.') };
+	await c.print(1);
+	assert.deepEqual([c.state.phase, c.state.alarm, c.state.refused], ['running', false, 'Order not found.']);
+	await c.print(1);
+	assert.equal(c.state.refused, '');
+	api.fail.print = { times: 1, error: network };
+	api.fail.poll = { times: 1, error: network };
+	await c.print(1);
+	assert.equal(c.state.phase, 'offline');
+});

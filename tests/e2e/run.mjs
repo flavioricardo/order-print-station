@@ -49,7 +49,7 @@ const ctx = {
 		await page.goto(`${base}/wp-login.php`);
 		await page.fill('#user_login', 'admin');
 		await page.fill('#user_pass', 'password');
-		await Promise.all([page.waitForURL(/wp-admin/, { waitUntil: 'domcontentloaded' }), page.click('#wp-submit')]);
+		await Promise.all([page.waitForURL(/wp-admin/, { waitUntil: 'commit', timeout: 90_000 }), page.click('#wp-submit')]);
 		return page;
 	},
 };

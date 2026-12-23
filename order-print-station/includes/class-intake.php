@@ -48,7 +48,7 @@ final class Intake {
 		return max( $settings['auto_since'], $now - Queue::KEEP );
 	}
 
-	/** Queues recent orders that should be there and are not. */
+	/** Queues recent orders that should be there and are not. Those already in a status when it was chosen stay out. */
 	public static function catch_up( int $now ): int {
 		$settings = Settings::get();
 		if ( ! $settings['auto'] ) {
@@ -70,7 +70,10 @@ final class Intake {
 		foreach ( Queue::without_job( array_reverse( $ids ) ) as $id ) {
 			try {
 				$order = wc_get_order( $id );
-				if ( $order instanceof \WC_Order && self::eligible( $order, $now ) && Queue::enqueue( $id, 'auto', $now ) ) {
+				if ( ! $order instanceof \WC_Order || ! self::eligible( $order, $now ) || $order->get_date_created()->getTimestamp() < ( $settings['status_since'][ $order->get_status() ] ?? 0 ) ) {
+					continue;
+				}
+				if ( Queue::enqueue( $id, 'auto', $now ) ) {
 					++$added;
 				}
 			} catch ( \Throwable $error ) {

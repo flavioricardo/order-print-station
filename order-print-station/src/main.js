@@ -31,14 +31,22 @@ const alarm = createAlarm();
 controller.onChange((state) => alarm.set(state.alarm));
 
 let awake = null;
+let asking = false;
 async function keepAwake() {
-	if (document.visibilityState !== 'visible' || (awake && !awake.released)) return;
+	if (document.visibilityState !== 'visible' || asking || (awake && !awake.released)) return;
+	asking = true;
 	try {
 		awake = await navigator.wakeLock?.request('screen');
 	} catch {
 		// Low battery or not supported: the screen may turn off.
+	} finally {
+		asking = false;
 	}
 }
+// The browser drops the lock whenever the page is hidden.
+controller.onChange((state) => {
+	if (state.phase === 'running') keepAwake();
+});
 
 createUi({
 	root: document.getElementById('opstation-root'),
@@ -74,9 +82,7 @@ try {
 	tickHere();
 }
 document.addEventListener('visibilitychange', () => {
-	if (document.visibilityState !== 'visible') return;
-	if (controller.state.phase === 'running') keepAwake();
-	controller.tick();
+	if (document.visibilityState === 'visible') controller.tick();
 });
 window.addEventListener('online', () => controller.tick());
 controller.tick();

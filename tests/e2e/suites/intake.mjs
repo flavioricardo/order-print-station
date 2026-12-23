@@ -8,7 +8,7 @@ export default async function ({ t, base, control, call }) {
 	const settings = (changes, at = now() - 60) => call('Settings', 'update', changes, at);
 
 	t.section('intake: settings');
-	t.eq(await call('Settings', 'get'), { auto: false, statuses: ['processing'], email_alert: true, auto_since: 0 }, 'defaults');
+	t.eq(await call('Settings', 'get'), { auto: false, statuses: ['processing'], email_alert: true, auto_since: 0, status_since: [] }, 'defaults');
 	t.eq((await settings({ statuses: ['completed', 'on-hold'] })).statuses, ['on-hold'], 'only known statuses');
 	t.eq((await settings({ statuses: [] })).statuses, ['on-hold'], 'never empty');
 	t.eq((await settings({ statuses: ['processing'] })).auto, false, 'other settings stay');
@@ -45,6 +45,17 @@ export default async function ({ t, base, control, call }) {
 	t.eq((await jobs(id)).length, 1, 'on-hold enters when chosen');
 	await status(id, 'processing');
 	t.eq((await jobs(id)).length, 1, 'and only once');
+
+	t.section('intake: on-hold turned on later');
+	await settings({ statuses: ['processing'] });
+	const waiting = await order({ status: 'on-hold', age: 3600 });
+	await call('Settings', 'update', { auto: false }, now());
+	await call('Settings', 'update', { auto: true }, now() - DAY);
+	await settings({ statuses: ['processing', 'on-hold'] });
+	await call('Intake', 'catch_up', now());
+	t.eq((await jobs(waiting)).length, 0, 'orders already on hold do not all come out');
+	await status(waiting, 'processing');
+	t.eq((await jobs(waiting)).length, 1, 'but print once paid');
 
 	t.section('intake: manual first, and old orders');
 	id = await order({ status: 'pending' });

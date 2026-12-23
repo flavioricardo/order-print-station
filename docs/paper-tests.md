@@ -19,6 +19,7 @@ Impressora: Mprinter-58MMB (58 mm, Bluetooth e USB).
 | RawBT, Android | Fazer 1 pedido, tocar em Print | Uma comanda | | |
 | RawBT, Android | Fazer 3 pedidos seguidos, tocar em cada | Três comandas, na ordem | | |
 | RawBT, Android | Tocar em Print com internet bem lenta | O app abre, ou a tela pede novo toque; nunca "Sent" sem o app abrir | | |
+| Modo imagem, Bluetooth | Afastar o celular no meio da impressão e voltar, com a impressora ligada | A segunda via sai inteira e legível, não com lixo no começo | | |
 | Janela do sistema, iPhone | Tocar em Print | A janela de impressão abre | | |
 | Windows, porta COM | Parear, Test print | Comanda com TEST | | |
 | Windows, porta COM | Fazer 1 pedido sem tocar em nada | Sai em até 15 s | | |

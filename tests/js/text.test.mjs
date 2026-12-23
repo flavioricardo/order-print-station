@@ -21,6 +21,13 @@ test('currency signs outside ASCII become the code', () => {
 	assert.equal(toAscii('$5.00', { code: 'USD', symbol: '$' }), '$5.00');
 });
 
+test('a currency sign made of letters leaves words alone', () => {
+	const pln = { code: 'PLN', symbol: 'zł' };
+	assert.equal(toAscii('Jan Kozłowski, 12,00 zł', pln), 'Jan Kozlowski, 12,00 PLN');
+	assert.equal(toAscii('12zł', pln), '12 PLN');
+	assert.equal(toAscii('Kčerný 5 Kč', { code: 'CZK', symbol: 'Kč' }), 'Kcerny 5 CZK');
+});
+
 test('control bytes never reach the printer', () => {
 	assert.equal(toAscii('a\x1bp\x00b', eur), 'a p b');
 	assert.equal(toAscii('a\x9bb', eur), 'a b');

@@ -7,6 +7,9 @@ import { losesText } from './text.js';
 const WAITING = ['waiting', 'retrying'];
 const LOUD = ['failed', 'retrying', 'needs_tap'];
 
+/** The site answered and said no. Nothing is wrong with the connection or the login. */
+const isRefusal = (error) => error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 403;
+
 export function createController({ api, transport, stationId, deviceId, name }) {
 	let started = false;
 	let replaced = false;
@@ -18,6 +21,8 @@ export function createController({ api, transport, stationId, deviceId, name }) 
 	let settings = null;
 	let suggestImage = false;
 	let lastError = '';
+	/** Why the server refused what the person just asked for. */
+	let refused = '';
 	/** The claim being sent now: { id, token }. */
 	let sending = null;
 	/** A result the server has not confirmed yet. */
@@ -37,6 +42,7 @@ export function createController({ api, transport, stationId, deviceId, name }) 
 		get settings() { return settings; },
 		get suggestImage() { return suggestImage; },
 		get lastError() { return lastError; },
+		get refused() { return refused; },
 		get needsConnection() { return needsConnection(); },
 		get alarm() {
 			return started && !replaced && (link !== 'ok' || needsConnection() || this.oldCount > 0 || jobs.some((job) => LOUD.includes(job.state)));
@@ -94,8 +100,7 @@ export function createController({ api, transport, stationId, deviceId, name }) 
 			result = null;
 			return true;
 		} catch (error) {
-			const refused = error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 403;
-			if (!refused) {
+			if (!isRefusal(error)) {
 				problem(error);
 				return false;
 			}
@@ -109,7 +114,7 @@ export function createController({ api, transport, stationId, deviceId, name }) 
 	async function printNext(options = {}) {
 		let claimed;
 		try {
-			claimed = await api.claim({ station_id: stationId, include_old: printOld, ...options });
+			claimed = await api.claim({ station_id: stationId, include_old: printOld, include_tap: !transport.needsTap, ...options });
 		} catch (error) {
 			problem(error);
 			return false;
@@ -141,7 +146,8 @@ export function createController({ api, transport, stationId, deviceId, name }) 
 
 	async function cycle() {
 		if (!(await report()) || !(await refresh()) || !canPrint()) return;
-		const mayPrint = (job) => WAITING.includes(job.state) && (printOld || !job.old);
+		const ready = transport.needsTap ? WAITING : [...WAITING, 'needs_tap'];
+		const mayPrint = (job) => ready.includes(job.state) && (printOld || !job.old);
 		if (transport.needsTap) {
 			const waiting = jobs.filter(mayPrint);
 			try {
@@ -163,11 +169,13 @@ export function createController({ api, transport, stationId, deviceId, name }) 
 	const tick = () => (busy ? refresh() : exclusive(cycle));
 
 	const act = (fn) => async (...args) => {
+		refused = '';
 		try {
 			await fn(...args);
 		} catch (error) {
-			problem(error);
-			return;
+			if (!isRefusal(error)) return problem(error);
+			refused = error.message;
+			changed();
 		}
 		await tick();
 	};

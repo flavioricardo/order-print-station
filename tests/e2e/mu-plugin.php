@@ -216,7 +216,7 @@ add_action(
 				$refund = wc_create_refund(
 					array(
 						'order_id' => $body['id'],
-						'amount'   => 1,
+						'amount'   => $body['amount'] ?? 1,
 					)
 				);
 				$out    = array( 'id' => is_wp_error( $refund ) ? $refund->get_error_message() : $refund->get_id() );

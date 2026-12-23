@@ -24,6 +24,12 @@ final class Queue {
 	const OLD_AFTER    = 1800;
 	const KEEP         = 30 * DAY_IN_SECONDS;
 
+	/** Failures from before the first byte: nothing can be on paper. */
+	const NOTHING_SENT = array( 'not_connected', 'no_service', 'cancelled', 'unsupported', 'tap_expired', 'ticket_error' );
+
+	/** Left the queue because of its order. If the order comes back, so does the job. */
+	const GONE = "state = 'dismissed' AND error_code IN ('order_cancelled','order_missing')";
+
 	private static function table(): string {
 		global $wpdb;
 		return $wpdb->prefix . 'opstation_jobs';
@@ -106,7 +112,7 @@ final class Queue {
 	}
 
 	/**
-	 * Keeps the orders that never entered the queue.
+	 * Keeps the orders that should enter the queue: never did, or left it only because they were cancelled.
 	 *
 	 * @param int[] $order_ids
 	 * @return int[]
@@ -118,8 +124,8 @@ final class Queue {
 			return array();
 		}
 		$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $marks is a list of %d.
-		$known = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT order_id FROM %i WHERE order_id IN ({$marks})", array_merge( array( self::table() ), $ids ) ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $marks is a list of %d, GONE a constant.
+		$known = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT order_id FROM %i WHERE order_id IN ({$marks}) AND NOT ( " . self::GONE . ' )', array_merge( array( self::table() ), $ids ) ) );
 		return array_values( array_diff( $ids, array_map( 'intval', $known ) ) );
 	}
 
@@ -134,9 +140,17 @@ final class Queue {
 		global $wpdb;
 		$auto = 'auto' === $source;
 
-		if ( $auto && self::has_job( $order_id ) ) {
+		if ( $auto && ! self::without_job( array( $order_id ) ) ) {
 			return null;
 		}
+		if ( $auto ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- GONE is a constant.
+			$back = $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'waiting', error_code = '', attempts = 0, lease_token = '', created_at = %d, updated_at = %d WHERE auto_key = %d AND " . self::GONE, self::table(), $now, $now, $order_id ) );
+			if ( $back ) {
+				return self::get( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE auto_key = %d', self::table(), $order_id ) ) );
+			}
+		}
+		$doubtful = 0;
 		if ( ! $auto ) {
 			$last = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE order_id = %d AND state <> 'dismissed' ORDER BY id DESC LIMIT 1", self::table(), $order_id ), ARRAY_A );
 			if ( $last && 'failed' === $last['state'] ) {
@@ -147,18 +161,22 @@ final class Queue {
 				return self::job( $last );
 			}
 			$source = $last ? 'reprint' : 'manual';
+			if ( ! $last ) {
+				$doubtful = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(maybe_printed) FROM %i WHERE order_id = %d', self::table(), $order_id ) );
+			}
 		}
 
 		$quiet = $wpdb->suppress_errors();
 		$added = $wpdb->insert(
 			self::table(),
 			array(
-				'order_id'   => $order_id,
-				'auto_key'   => $auto ? $order_id : null,
-				'source'     => $source,
-				'state'      => 'waiting',
-				'created_at' => $now,
-				'updated_at' => $now,
+				'order_id'      => $order_id,
+				'auto_key'      => $auto ? $order_id : null,
+				'source'        => $source,
+				'state'         => 'waiting',
+				'maybe_printed' => $doubtful,
+				'created_at'    => $now,
+				'updated_at'    => $now,
 			)
 		);
 		$error = $wpdb->last_error;
@@ -252,7 +270,8 @@ final class Queue {
 			$won   = $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'sent', error_code = '', sent_at = %d, updated_at = %d WHERE id = %d AND lease_token = %s AND state = %s", self::table(), $now, $now, $id, $token, $row['state'] ) );
 		} else {
 			$state = self::after_failure( $row );
-			$won   = $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = %s, maybe_printed = 1, error_code = %s, updated_at = %d WHERE id = %d AND lease_token = %s AND state = 'sending'", self::table(), $state, substr( $error, 0, 40 ), $now, $id, $token ) );
+			$maybe = $row['maybe_printed'] || ! in_array( $error, self::NOTHING_SENT, true ) ? 1 : 0;
+			$won   = $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = %s, maybe_printed = %d, error_code = %s, updated_at = %d WHERE id = %d AND lease_token = %s AND state = 'sending'", self::table(), $state, $maybe, substr( $error, 0, 40 ), $now, $id, $token ) );
 		}
 		return 1 === $won ? $state : null;
 	}
@@ -313,13 +332,13 @@ final class Queue {
 	/** When the oldest unprinted job entered, or null when nothing waits. */
 	public static function oldest_waiting(): ?int {
 		global $wpdb;
-		$at = $wpdb->get_var( $wpdb->prepare( "SELECT MIN(created_at) FROM %i WHERE state IN ('waiting','retrying','needs_tap')", self::table() ) );
+		$at = $wpdb->get_var( $wpdb->prepare( "SELECT MIN(created_at) FROM %i WHERE state IN ('waiting','retrying','needs_tap','failed')", self::table() ) );
 		return null === $at ? null : (int) $at;
 	}
 
 	public static function count_waiting(): int {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE state IN ('waiting','retrying','needs_tap')", self::table() ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE state IN ('waiting','retrying','needs_tap','failed')", self::table() ) );
 	}
 
 	/** Unfinished jobs, plus those finished in the last 24 hours. Newest first. */

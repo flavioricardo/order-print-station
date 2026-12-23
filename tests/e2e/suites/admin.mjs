@@ -69,6 +69,14 @@ export default async function ({ t, base, control, call, browser, login }) {
 	t.eq(await late(T + 301), false, 'not while a station is open');
 	t.eq(await late(T + 290 + 91), true, 'late again once it goes silent');
 
+	const failing = await call('Queue', 'enqueue', 503, 'manual', T);
+	for (let i = 0; i < 3; i++) {
+		const job = await call('Queue', 'claim', 's1', T, { job_id: failing.id });
+		await call('Queue', 'finish', job.id, job.token, false, 'timeout', T);
+	}
+	t.eq(await call('Queue', 'count_waiting'), 3, 'an order that failed still needs someone');
+	await call('Queue', 'dismiss', failing.id, 'skipped', T);
+
 	const dashboard = `${base}/wp-admin/index.php`;
 	await page.goto(dashboard);
 	t.ok(!(await notice()).includes('waiting to be printed'), 'no alert before time');

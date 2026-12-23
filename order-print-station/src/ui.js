@@ -191,6 +191,7 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		const list = [];
 		const add = (tone, text, ...actions) => list.push({ tone, text, actions });
 		if (local.message) add('error', local.message);
+		if (state.refused) add('error', state.refused);
 		if (local.busyName !== null) add('warning', s('busy', local.busyName), ['takeover', s('take_over'), () => start(true)]);
 		if (state.phase === 'logged_out') add('error', s('alert_logged_out'), ['login', s('log_in'), () => window.open(config.urls.login, '_blank')]);
 		if (state.phase === 'offline') add('error', s('alert_offline'));
@@ -204,11 +205,17 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 			h('div', { class: `notice notice-${tone} inline` }, h('p', {}, text), actions.length > 0 && h('p', { class: 'opstation-actions' }, actions.map(([key, label, run]) => button(key, label, run))))));
 	}
 
+	/** Saves a shop setting. If the site did not take it, the box goes back to what the shop has. */
+	async function save(input, changes, current) {
+		await controller.saveSettings(changes);
+		input.checked = current();
+	}
+
 	function renderAuto() {
 		const { settings } = state;
 		areas.auto([settings?.auto], () => {
 			if (!settings) return [];
-			const input = h('input', { type: 'checkbox', checked: settings.auto, onchange: () => controller.saveSettings({ auto: input.checked }) });
+			const input = h('input', { type: 'checkbox', checked: settings.auto, onchange: () => save(input, { auto: input.checked }, () => state.settings.auto) });
 			input.dataset.key = 'auto';
 			return h('label', {}, input, ' ', s('auto'));
 		});
@@ -269,7 +276,7 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 	}
 
 	function check(key, label, checked, onchange) {
-		const input = h('input', { type: 'checkbox', checked, onchange: () => onchange(input.checked) });
+		const input = h('input', { type: 'checkbox', checked, onchange: () => onchange(input.checked, input) });
 		input.dataset.key = key;
 		return h('label', { class: 'opstation-field' }, input, ' ', label);
 	}
@@ -301,8 +308,8 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 							render();
 						}))),
 				settings && h('fieldset', {}, h('legend', {}, s('whole_shop')),
-					check('on-hold', s('print_on_hold'), settings.statuses.includes('on-hold'), (v) => controller.saveSettings({ statuses: v ? ['processing', 'on-hold'] : ['processing'] })),
-					check('email', s('email_alert'), settings.email_alert, (v) => controller.saveSettings({ email_alert: v }))),
+					check('on-hold', s('print_on_hold'), settings.statuses.includes('on-hold'), (v, input) => save(input, { statuses: v ? ['processing', 'on-hold'] : ['processing'] }, () => state.settings.statuses.includes('on-hold'))),
+					check('email', s('email_alert'), settings.email_alert, (v, input) => save(input, { email_alert: v }, () => state.settings.email_alert))),
 			];
 		});
 	}

@@ -175,7 +175,10 @@ function fakeSerial({ onWrite = async () => {}, known = 0, cancel = false } = {}
 				fake.opened.push(options);
 				p.writable = new WritableStream({ write: async (chunk) => { fake.chunks.push(Buffer.from(chunk)); await onWrite(fake.chunks.length); } });
 			},
-			close: async () => { p.writable = null; },
+			close: async () => {
+				if (p.writable?.locked) throw new TypeError('Cannot cancel a locked stream');
+				p.writable = null;
+			},
 		});
 		return p;
 	};
@@ -229,6 +232,24 @@ test('serial: a port that stops accepting times out', async () => {
 	} finally {
 		mock.timers.reset();
 	}
+});
+
+test('serial: disconnecting in the middle of a ticket lets the port open again', async () => {
+	let release;
+	const fake = fakeSerial({ onWrite: (n) => (n === 1 ? new Promise((r) => { release = r; }) : undefined) });
+	const t = serial(fake);
+	await t.connect();
+	const failed = assert.rejects(t.print(ticket()), code('write_failed'));
+	await settle();
+	const gone = t.disconnect();
+	release();
+	await gone;
+	await failed;
+	fake.requestPort = async () => fake.ports[0];
+	await t.connect();
+	assert.equal(t.connected, true);
+	await t.print(ticket());
+	assert.equal(t.connected, true, 'the old failure does not close the new connection');
 });
 
 test('serial: finds the port again after a reload only when there is no doubt', async () => {
