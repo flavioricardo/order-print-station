@@ -8,7 +8,7 @@
 
 ## Status
 
-- **Fase:** primeira versão completa no branch `feat/v1`, PR aberto em `flavioricardo/order-print-station`. Falta papel, merge e WordPress.org.
+- **Fase:** primeira versão completa no branch `feat/v1`, PR aberto em `flavioricardo/order-print-station`. Falta merge, envio ao WordPress.org e papel.
 - **No ar:** nada.
 
 ## Decisões
@@ -16,11 +16,13 @@
 - Objetivo é visibilidade do Flávio como dev WordPress; plugin inteiro grátis, GPL, sem conta nem serviço externo. Spec e plano em `docs/superpowers/`.
 - A tela diz "Sent to printer", nunca "Printed": o navegador não sabe se saiu papel.
 - Só vira "Tested" no readme o que passou em papel (`docs/paper-tests.md`).
+- Peças da página do WordPress.org em `.wordpress-org/` (vão pro `assets/` do SVN após a aprovação, não no zip); `tools/make-assets.mjs` redesenha ícone e banners.
 - Tradução pt_BR fica fora do pacote, em `languages/` na raiz.
 - Testes não exigem PHP nem Docker: WASM e WordPress Playground (SQLite). Reserva concorrente em MySQL só roda no CI.
 
 ## Pendências
 
+- [ ] **Enviar `build/order-print-station.zip` em wordpress.org/plugins/developers/add** e, antes da análise, trocar uma vez o slug de `order-print-station-for-woocommerce` (sai do nome) para `order-print-station` (igual ao text domain) | [humano] login e aceite das regras
 - [ ] **Testar a Mprinter-58MMB em "Bluetooth direto"** no Cardápio Zap (Chrome do Android) e anotar se aparece e imprime | [humano] impressora dele
 - [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
 - [ ] Conferir `ci`, `e2e` e `mysql` verdes no último commit do PR antes de mergear (não há MySQL local)
