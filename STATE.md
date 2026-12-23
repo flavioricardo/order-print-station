@@ -8,7 +8,7 @@
 
 ## Status
 
-- **Fase:** primeira versão completa no branch `feat/v1`, sem repositório remoto. Falta papel e publicação.
+- **Fase:** primeira versão completa no branch `feat/v1`, PR aberto em `flavioricardo/order-print-station`. Falta papel, merge e WordPress.org.
 - **No ar:** nada.
 
 ## Decisões
@@ -23,7 +23,6 @@
 
 - [ ] **Testar a Mprinter-58MMB em "Bluetooth direto"** no Cardápio Zap (Chrome do Android) e anotar se aparece e imprime | [humano] impressora dele
 - [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
-- [ ] **OK para criar o repo público** `flavioricardo/order-print-station` e abrir o PR de `feat/v1` | [humano]
-- [ ] **`tests/mysql/race.sh` nunca rodou**: não há MySQL nesta máquina. Conferir o job `mysql` verde no primeiro PR antes de mergear
+- [ ] Conferir `ci`, `e2e` e `mysql` verdes no último commit do PR antes de mergear (não há MySQL local)
 - [ ] **Decidir: pedido feito antes de ligar o automático e pago depois deve imprimir?** Hoje não imprime (spec: "Pedido anterior à ativação não entra"). Mudança em `Intake::eligible` e `catch_up` | [humano]
 - [ ] Menores deixados pela revisão: `°` sai `?`; clique duplo no mesmo milissegundo pode imprimir duas vezes sem marca; resposta 4xx ao concluir gera segunda via marcada; `iconv` sem alternativa; reconexão Bluetooth sem limite de tempo; som do alerta pode não voltar depois de o celular dormir; lista mostra 50 linhas
