@@ -25,3 +25,5 @@
 - [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
 - [ ] **OK para criar o repo público** `flavioricardo/order-print-station` e abrir o PR de `feat/v1` | [humano]
 - [ ] **`tests/mysql/race.sh` nunca rodou**: não há MySQL nesta máquina. Conferir o job `mysql` verde no primeiro PR antes de mergear
+- [ ] **Decidir: pedido feito antes de ligar o automático e pago depois deve imprimir?** Hoje não imprime (spec: "Pedido anterior à ativação não entra"). Mudança em `Intake::eligible` e `catch_up` | [humano]
+- [ ] Menores deixados pela revisão: `°` sai `?`; clique duplo no mesmo milissegundo pode imprimir duas vezes sem marca; resposta 4xx ao concluir gera segunda via marcada; `iconv` sem alternativa; reconexão Bluetooth sem limite de tempo; som do alerta pode não voltar depois de o celular dormir; lista mostra 50 linhas

@@ -2,15 +2,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../harness.mjs';
 
-export default async function ({ t, base, control, call, browser, login }) {
+export default async function ({ t, base, control, call, browser, login, slow }) {
 	const context = await (await browser()).newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+	context.setDefaultTimeout(30_000 * slow);
 	await context.addInitScript(readFileSync(path.join(root, 'tests/e2e/fake-printer.js'), 'utf8'));
 	const page = await login(context);
 	await call('Settings', 'update', { auto: true }, Math.floor(Date.now() / 1000) - 5);
 	await page.goto(`${base}/wp-admin/admin.php?page=order-print-station`);
 	const key = (k) => page.locator(`[data-key="${k}"]`);
 	const printed = () => page.evaluate(() => window.__printer.jobs);
-	const count = (n) => page.waitForFunction((n) => window.__printer.jobs.length >= n, n, { timeout: 25_000, polling: 100 }).then(() => true, () => false);
+	const count = (n) => page.waitForFunction((n) => window.__printer.jobs.length >= n, n, { timeout: 25_000 * slow, polling: 100 }).then(() => true, () => false);
 	const ruler = (text) => text.split(/[\r\n]+/).map((l) => l.replace(/\x1b[Eat].|\x1d!./gs, '')).find((l) => /^1234567890/.test(l));
 
 	t.section('diagnose: test print');

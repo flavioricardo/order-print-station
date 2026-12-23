@@ -25,6 +25,8 @@ let browser;
 let admin;
 const ctx = {
 	t,
+	/** PHP 7.4 in WASM has no opcode cache: requests take seconds. Multiplies time limits. */
+	slow: process.env.E2E_PHP === '7.4' ? 4 : 1,
 	base,
 	control,
 	/** Calls a static method of a plugin class. */
