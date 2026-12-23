@@ -10,6 +10,27 @@ add_filter(
 	}
 );
 
+add_filter(
+	'order_print_station_ticket',
+	static function ( $ticket, $order ) {
+		if ( get_option( 'e2e_ticket_filter' ) ) {
+			$ticket['customer'][] = array(
+				'label' => 'Tax ID',
+				'value' => 'for ' . $order->get_id(),
+			);
+		}
+		if ( get_option( 'e2e_ticket_throws' ) ) {
+			throw new RuntimeException( 'e2e ticket' );
+		}
+		if ( get_option( 'e2e_ticket_locale' ) ) {
+			$ticket['shop'] = determine_locale();
+		}
+		return $ticket;
+	},
+	10,
+	2
+);
+
 // Keeps mail inside the test instead of sending it.
 add_filter(
 	'pre_wp_mail',
@@ -49,7 +70,28 @@ function e2e_order( array $body ): int {
 		$item->set_quantity( $row['qty'] ?? 1 );
 		$item->set_subtotal( $row['total'] ?? 10 );
 		$item->set_total( $row['total'] ?? 10 );
+		if ( isset( $row['tax'] ) ) {
+			$item->set_taxes( array( 'total' => array( 1 => $row['tax'] ), 'subtotal' => array( 1 => $row['tax'] ) ) );
+		}
+		if ( isset( $row['product'] ) ) {
+			$item->set_product_id( $row['product'] );
+		}
+		foreach ( $row['meta'] ?? array() as $key => $value ) {
+			$item->add_meta_data( $key, $value );
+		}
 		$order->add_item( $item );
+	}
+	if ( isset( $body['fee'] ) ) {
+		$fee = new WC_Order_Item_Fee();
+		$fee->set_name( 'Packaging' );
+		$fee->set_total( $body['fee'] );
+		$order->add_item( $fee );
+	}
+	if ( isset( $body['ship_to'] ) ) {
+		$order->set_address( $body['ship_to'], 'shipping' );
+	}
+	if ( isset( $body['payment'] ) ) {
+		$order->set_payment_method_title( $body['payment'] );
 	}
 	if ( isset( $body['note'] ) ) {
 		$order->set_customer_note( $body['note'] );
@@ -105,7 +147,7 @@ add_action(
 				if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}opstation_jobs'" ) ) {
 					$wpdb->query( "DELETE FROM {$wpdb->prefix}opstation_jobs" );
 				}
-				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails' ) as $name ) {
+				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale' ) as $name ) {
 					delete_option( $name );
 				}
 				break;
@@ -124,6 +166,17 @@ add_action(
 				$order = wc_get_order( $body['id'] );
 				$order->set_status( $body['status'] );
 				$order->save();
+				break;
+			case 'delete-post':
+				wp_delete_post( $body['id'], true );
+				break;
+			case 'wc-totals':
+				$out = array_map(
+					static function ( $row ) {
+						return array( trim( wp_strip_all_tags( $row['label'] ), ': ' ), trim( html_entity_decode( str_replace( '&nbsp;', ' ', wp_strip_all_tags( $row['value'] ) ) ) ) );
+					},
+					wc_get_order( $body['id'] )->get_order_item_totals()
+				);
 				break;
 			case 'refund':
 				$refund = wc_create_refund(
