@@ -36,12 +36,16 @@ export default async function ({ t, base, control, call, api, client }) {
 	const tab = { ...s2, station_id: randomUUID() };
 	t.eq((await start(tab)).status, 200, 'a new tab on the same device needs no confirmation');
 	t.eq((await poll(s2)).active, false, 'and the old tab stops');
-	await control('clock', { offset: 89 });
-	t.eq((await start(s1)).status, 409, 'silent for 89 s is still active');
+	await control('clock', { offset: 80 });
+	t.eq((await start(s1)).status, 409, 'silent for 80 s is still active');
 	await control('clock', { offset: 91 });
 	t.eq((await start(s1)).status, 200, 'silent for 91 s is not');
 	await control('clock', { offset: 0 });
 	t.eq((await start({ ...s1, station_id: 'nope' })).status, 400, 'ids are UUIDs');
+
+	const at = 1_800_000_000;
+	await call('Station', 'start', s1.station_id, s1.device_id, s1.name, true, at);
+	t.eq([(await call('Station', 'active', at + 90))?.id, await call('Station', 'active', at + 91)], [s1.station_id, null], 'the exact limit is 90 s');
 
 	t.section('rest: printing an order');
 	await start(s1, { takeover: true });
