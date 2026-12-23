@@ -50,5 +50,6 @@ add_action(
 			return;
 		}
 		Queue::maybe_install();
+		Intake::register();
 	}
 );

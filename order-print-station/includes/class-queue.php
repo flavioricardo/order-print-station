@@ -97,6 +97,24 @@ final class Queue {
 	}
 
 	/**
+	 * Keeps the orders that never entered the queue.
+	 *
+	 * @param int[] $order_ids
+	 * @return int[]
+	 */
+	public static function without_job( array $order_ids ): array {
+		global $wpdb;
+		$ids = array_map( 'intval', $order_ids );
+		if ( ! $ids ) {
+			return array();
+		}
+		$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $marks is a list of %d.
+		$known = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT order_id FROM %i WHERE order_id IN ({$marks})", array_merge( array( self::table() ), $ids ) ) );
+		return array_values( array_diff( $ids, array_map( 'intval', $known ) ) );
+	}
+
+	/**
 	 * Adds an order to the queue.
 	 *
 	 * @param string $source 'auto' enters once per order, ever. 'manual' always leaves the order queued.

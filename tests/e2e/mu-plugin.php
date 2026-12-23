@@ -27,6 +27,48 @@ add_filter(
 	2
 );
 
+function e2e_order( array $body ): int {
+	$order = new WC_Order();
+	$order->set_currency( $body['currency'] ?? get_woocommerce_currency() );
+	$order->set_address(
+		array(
+			'first_name' => 'Ana',
+			'last_name'  => 'Souza',
+			'address_1'  => 'Rua das Flores, 10',
+			'city'       => 'Sao Paulo',
+			'country'    => 'BR',
+			'state'      => 'SP',
+			'postcode'   => '01000-000',
+			'phone'      => '11 99999-0000',
+		),
+		'billing'
+	);
+	foreach ( $body['items'] ?? array( array( 'name' => 'Cake' ) ) as $row ) {
+		$item = new WC_Order_Item_Product();
+		$item->set_name( $row['name'] );
+		$item->set_quantity( $row['qty'] ?? 1 );
+		$item->set_subtotal( $row['total'] ?? 10 );
+		$item->set_total( $row['total'] ?? 10 );
+		$order->add_item( $item );
+	}
+	if ( isset( $body['note'] ) ) {
+		$order->set_customer_note( $body['note'] );
+	}
+	if ( isset( $body['shipping_method'] ) ) {
+		$shipping = new WC_Order_Item_Shipping();
+		$shipping->set_method_id( $body['shipping_method'] );
+		$shipping->set_method_title( 'Shipping' );
+		$shipping->set_total( 5 );
+		$order->add_item( $shipping );
+	}
+	if ( isset( $body['age'] ) ) {
+		$order->set_date_created( \OrderPrintStation\Clock::now() - (int) $body['age'] );
+	}
+	$order->calculate_totals( false );
+	$order->set_status( $body['status'] ?? 'pending' );
+	return $order->save();
+}
+
 function e2e_plugin_log(): string {
 	$file = WP_CONTENT_DIR . '/debug.log';
 	$log  = file_exists( $file ) ? (string) file_get_contents( $file ) : '';
@@ -74,6 +116,53 @@ add_action(
 				foreach ( $body as $name => $value ) {
 					null === $value ? delete_option( $name ) : update_option( $name, $value );
 				}
+				break;
+			case 'order':
+				$out = array( 'id' => e2e_order( $body ) );
+				break;
+			case 'status':
+				$order = wc_get_order( $body['id'] );
+				$order->set_status( $body['status'] );
+				$order->save();
+				break;
+			case 'refund':
+				$refund = wc_create_refund(
+					array(
+						'order_id' => $body['id'],
+						'amount'   => 1,
+					)
+				);
+				$out    = array( 'id' => is_wp_error( $refund ) ? $refund->get_error_message() : $refund->get_id() );
+				break;
+			case 'get-order':
+				$order = wc_get_order( $body['id'] );
+				$out   = $order ? array( 'status' => $order->get_status() ) : null;
+				break;
+			case 'shop':
+				update_option( 'woocommerce_coming_soon', 'no' );
+				update_option(
+					'woocommerce_cod_settings',
+					array(
+						'enabled'            => 'yes',
+						'title'              => 'Cash on delivery',
+						'enable_for_virtual' => 'yes',
+					)
+				);
+				$product = new WC_Product_Simple();
+				$product->set_name( 'Virtual cake' );
+				$product->set_regular_price( '10' );
+				$product->set_virtual( true );
+				$out = array( 'product' => $product->save() );
+				break;
+			case 'drop-table':
+				$wpdb->query( "DROP TABLE {$wpdb->prefix}opstation_jobs" );
+				break;
+			case 'wc-log':
+				$log = '';
+				foreach ( (array) glob( WC_LOG_DIR . '*order-print-station*' ) as $file ) {
+					$log .= file_get_contents( $file );
+				}
+				$out = array( 'log' => $log );
 				break;
 			case 'mails':
 				$out = (array) get_option( 'e2e_mails', array() );
