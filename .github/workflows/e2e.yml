@@ -1,0 +1,49 @@
+name: E2E
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '7.4', hpos: 'yes' }
+          - { php: '8.3', hpos: 'yes' }
+          - { php: '8.3', hpos: 'no' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:e2e
+        env:
+          E2E_PHP: ${{ matrix.php }}
+          E2E_HPOS: ${{ matrix.hpos }}
+
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_DATABASE: race
+          MYSQL_ROOT_PASSWORD: race
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -prace" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/mysql/race.sh
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME: race
+          DB_USER: root
+          DB_PASS: race

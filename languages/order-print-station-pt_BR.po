@@ -1,0 +1,433 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Order Print Station\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%s order is waiting to be printed and no Print Station is open."
+msgid_plural "%s orders are waiting to be printed and no Print Station is open."
+msgstr[0] "%s pedido espera impressão e nenhuma Estação de impressão está aberta."
+msgstr[1] "%s pedidos esperam impressão e nenhuma Estação de impressão está aberta."
+
+msgid "%s is printing now. Only one device prints at a time."
+msgstr "%s está imprimindo agora. Só um aparelho imprime por vez."
+
+msgid "%s order has waited more than 30 minutes. Print it now?"
+msgstr "%s pedido espera há mais de 30 minutos. Imprimir agora?"
+
+msgid "%s orders have waited more than 30 minutes. Print them now?"
+msgstr "%s pedidos esperam há mais de 30 minutos. Imprimir agora?"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "All set. Press Start to print orders on this device."
+msgstr "Tudo certo. Aperte Iniciar para imprimir pedidos neste aparelho."
+
+msgid "Also print orders on hold, such as bank transfers not paid yet"
+msgstr "Imprimir também pedidos aguardando, como transferências ainda não pagas"
+
+msgid "Another device is printing."
+msgstr "Outro aparelho está imprimindo."
+
+msgid "Another device took over. This one stopped printing."
+msgstr "Outro aparelho assumiu. Este parou de imprimir."
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Bluetooth and USB only work on pages with HTTPS."
+msgstr "Bluetooth e USB só funcionam em páginas com HTTPS."
+
+msgid "Browsers only reach printers with Bluetooth Low Energy (BLE). Many portable printers only have classic Bluetooth and never show up here."
+msgstr "O navegador só alcança impressoras com Bluetooth Low Energy (BLE). Muitas portáteis só têm Bluetooth clássico e nunca aparecem aqui."
+
+msgid "Cash"
+msgstr "Dinheiro"
+
+msgid "Change printer"
+msgstr "Trocar impressora"
+
+msgid "Check that the paper width set here is the width of the roll in the printer."
+msgstr "Confira se a largura do papel escolhida aqui é a do rolo que está na impressora."
+
+msgid "Check that the printer is on, has battery and that the shiny side of the paper faces the print head. A roll put in backwards comes out blank."
+msgstr "Confira se a impressora está ligada, com bateria e com o lado brilhante do papel virado para a cabeça de impressão. Rolo colocado ao contrário sai em branco."
+
+msgid "Choose printer"
+msgstr "Escolher impressora"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Ready to print"
+msgstr "Pronta para imprimir"
+
+msgid "Connected to %s"
+msgstr "Conectada a %s"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy diagnosis"
+msgstr "Copiar diagnóstico"
+
+msgid "Copy the diagnosis and ask in the support forum of the plugin."
+msgstr "Copie o diagnóstico e pergunte no fórum de suporte do plugin."
+
+msgid "Could not connect to the printer. Check that it is on, close to this device and not in use by another one."
+msgstr "Não foi possível conectar à impressora. Confira se ela está ligada, perto deste aparelho e sem uso por outro."
+
+msgid "Customer"
+msgstr "Cliente"
+
+msgid "DELIVERY"
+msgstr "ENTREGA"
+
+msgid "Did not go through. Trying again."
+msgstr "Não foi. Tentando de novo."
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "E-mail me when orders wait and no Print Station is open"
+msgstr "Enviar e-mail quando houver pedidos esperando e nenhuma Estação de impressão aberta"
+
+msgid "Experimental"
+msgstr "Experimental"
+
+msgid "Extra cheese"
+msgstr "Queijo extra"
+
+msgid "For USB printers that show up as a serial port, and Bluetooth printers paired with Windows. Prints by itself."
+msgstr "Para impressoras USB que aparecem como porta serial e impressoras Bluetooth pareadas com o Windows. Imprime sozinha."
+
+msgid "For any Bluetooth printer on Android, through the free RawBT app. One tap per order. The app does not say whether the ticket came out."
+msgstr "Para qualquer impressora Bluetooth no Android, pelo aplicativo grátis RawBT. Um toque por pedido. O aplicativo não informa se a comanda saiu."
+
+msgid "For printers installed on this device. One tap per order. The system does not say whether the ticket came out."
+msgstr "Para impressoras instaladas neste aparelho. Um toque por pedido. O sistema não informa se a comanda saiu."
+
+msgid "For printers with Bluetooth Low Energy (BLE). Prints by itself. Chrome asks for the printer again each time this page is reloaded."
+msgstr "Para impressoras com Bluetooth Low Energy (BLE). Imprime sozinha. O Chrome pede a impressora de novo sempre que esta página é recarregada."
+
+msgid "How this device prints"
+msgstr "Como este aparelho imprime"
+
+msgid "If it still fails, choose another way of printing in Printer and settings."
+msgstr "Se continuar falhando, escolha outra forma de imprimir em Impressora e configurações."
+
+msgid "If the printer has a driver for this device, the system print window works too."
+msgstr "Se a impressora tem driver para este aparelho, a janela de impressão do sistema também serve."
+
+msgid "Image: slower, any alphabet"
+msgstr "Imagem: mais lenta, qualquer alfabeto"
+
+msgid "It looks right"
+msgstr "Saiu certo"
+
+msgid "Large pizza with a name long enough to need two lines"
+msgstr "Pizza grande com um nome comprido o bastante para ocupar duas linhas"
+
+msgid "Letters per line"
+msgstr "Letras por linha"
+
+msgid "Lines are broken or cut"
+msgstr "Linhas quebradas ou cortadas"
+
+msgid "Log in"
+msgstr "Entrar"
+
+msgid "Logged out"
+msgstr "Sessão encerrada"
+
+msgid "My printer is not listed"
+msgstr "Minha impressora não aparece"
+
+msgid "No connection to your site"
+msgstr "Sem conexão com o site"
+
+msgid "Orders are not printing. They will print when the connection is back."
+msgstr "Os pedidos não estão saindo. Eles serão impressos quando a conexão voltar."
+
+msgid "No orders in the queue. New orders show up here."
+msgstr "Nenhum pedido na fila. Pedidos novos aparecem aqui."
+
+msgid "No printer was chosen."
+msgstr "Nenhuma impressora foi escolhida."
+
+msgid "Not there either? Install the free RawBT app and choose it in Printer and settings. It reaches classic Bluetooth."
+msgstr "Também não apareceu? Instale o aplicativo grátis RawBT e escolha-o em Impressora e configurações. Ele alcança o Bluetooth clássico."
+
+msgid "Not there either? Pair the printer in the system settings, then choose USB or serial port here."
+msgstr "Também não apareceu? Pareie a impressora nas configurações do sistema e escolha USB ou porta serial aqui."
+
+msgid "Note"
+msgstr "Obs."
+
+msgid "Nothing"
+msgstr "Nada"
+
+msgid "ORDER CANCELLED"
+msgstr "PEDIDO CANCELADO"
+
+msgid "Open Print Station"
+msgstr "Abrir Estação de impressão"
+
+msgid "Open the Print Station on the device next to the printer:"
+msgstr "Abra a Estação de impressão no aparelho que fica ao lado da impressora:"
+
+msgid "Open the RawBT app and print its own test. If that fails, choose the printer inside the app first."
+msgstr "Abra o RawBT e imprima o teste dele. Se falhar, escolha primeiro a impressora dentro do aplicativo."
+
+msgid "Orange juice"
+msgstr "Suco de laranja"
+
+msgid "Order #%1$s: %2$s"
+msgstr "Pedido #%1$s: %2$s"
+
+msgid "Order #%s is in the print queue. It will print when a Print Station is open."
+msgstr "O pedido #%s está na fila. Ele será impresso quando houver uma Estação de impressão aberta."
+
+msgid "Order #%s was sent to the Print Station."
+msgstr "O pedido #%s foi enviado à Estação de impressão."
+
+msgid "Order not found."
+msgstr "Pedido não encontrado."
+
+msgid "PICKUP"
+msgstr "RETIRADA"
+
+msgid "POSSIBLE DUPLICATE"
+msgstr "POSSÍVEL REPETIÇÃO"
+
+msgid "Paper width"
+msgstr "Largura do papel"
+
+msgid "Payment"
+msgstr "Pagamento"
+
+msgid "Phone"
+msgstr "Telefone"
+
+msgid "Port speed"
+msgstr "Velocidade da porta"
+
+msgid "Press Print"
+msgstr "Aperte Imprimir"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Print Station"
+msgstr "Estação de impressão"
+
+msgid "Print all"
+msgstr "Imprimir todos"
+
+msgid "Print as"
+msgstr "Tipo de impressão"
+
+msgid "Print new orders automatically"
+msgstr "Imprimir pedidos novos automaticamente"
+
+msgid "Print on this device"
+msgstr "Imprimir neste aparelho"
+
+msgid "Print the test page of this printer from the system settings. If that fails, the driver needs fixing first."
+msgstr "Imprima a página de teste desta impressora pelas configurações do sistema. Se falhar, o driver precisa ser corrigido primeiro."
+
+msgid "Print ticket"
+msgstr "Imprimir comanda"
+
+msgid "Printer and settings"
+msgstr "Impressora e configurações"
+
+msgid "Printer not connected"
+msgstr "Impressora desconectada"
+
+msgid "REPRINT"
+msgstr "REIMPRESSÃO"
+
+msgid "RawBT app"
+msgstr "Aplicativo RawBT"
+
+msgid "Reprint"
+msgstr "Reimprimir"
+
+msgid "Sample customer"
+msgstr "Cliente de exemplo"
+
+msgid "Sending the test…"
+msgstr "Enviando o teste…"
+
+msgid "Sending…"
+msgstr "Enviando…"
+
+msgid "Shipping"
+msgstr "Entrega"
+
+msgid "Show all devices"
+msgstr "Mostrar todos os aparelhos"
+
+msgid "Don’t print"
+msgstr "Não imprimir"
+
+msgid "Skipped"
+msgstr "Pulado"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Starting…"
+msgstr "Iniciando…"
+
+msgid "Stopped"
+msgstr "Estação parada"
+
+msgid "Stopped: another device is printing"
+msgstr "Parada: outro aparelho está imprimindo"
+
+msgid "Subtotal"
+msgstr "Subtotal"
+
+msgid "System print window"
+msgstr "Janela de impressão do sistema"
+
+msgid "TEST"
+msgstr "TESTE"
+
+msgid "Test again"
+msgstr "Testar de novo"
+
+msgid "Test print"
+msgstr "Imprimir teste"
+
+msgid "Text: fast, without accents"
+msgstr "Texto: rápido, sem acentos"
+
+msgid "The connection dropped while printing."
+msgstr "A conexão caiu durante a impressão."
+
+msgid "The last ticket had letters this mode cannot print, and they came out as \"?\". Image mode prints any alphabet, a bit slower."
+msgstr "A última comanda tinha letras que este modo não imprime, e elas saíram como \"?\". O modo imagem imprime qualquer alfabeto, um pouco mais devagar."
+
+msgid "The order could not be added to the print queue. See the WooCommerce logs."
+msgstr "Não foi possível colocar o pedido na fila de impressão. Veja os logs do WooCommerce."
+
+msgid "The printer is not connected. Turn it on and keep it close. If it does not come back by itself, press Connect."
+msgstr "A impressora está desconectada. Ligue-a e deixe-a por perto. Se ela não voltar sozinha, aperte Conectar."
+
+msgid "The printer may have a name we do not know. Show all devices and look for it."
+msgstr "A impressora pode ter um nome que não conhecemos. Mostre todos os aparelhos e procure por ela."
+
+msgid "The printer stopped answering."
+msgstr "A impressora parou de responder."
+
+msgid "This browser cannot print this way."
+msgstr "Este navegador não imprime desta forma."
+
+msgid "This device"
+msgstr "Este aparelho"
+
+msgid "This device does not answer like a receipt printer. It may use classic Bluetooth, which browsers cannot reach. Try another way of printing."
+msgstr "Este aparelho não responde como uma impressora de comanda. Ele pode usar Bluetooth clássico, que o navegador não alcança. Tente outra forma de imprimir."
+
+msgid "This device is no longer the Print Station."
+msgstr "Este aparelho não é mais a Estação de impressão."
+
+msgid "This device prints without the dialog (Chrome in kiosk printing mode)"
+msgstr "Este aparelho imprime sem abrir a janela (Chrome no modo kiosk printing)"
+
+msgid "This is a test, not an order."
+msgstr "Isto é um teste, não um pedido."
+
+msgid "This paper fits fewer letters per line."
+msgstr "Neste papel cabem menos letras por linha."
+
+msgid "This print job is no longer yours."
+msgstr "Esta impressão não é mais deste aparelho."
+
+msgid "This printer uses another letter table. Image mode draws the ticket, so every letter comes out right."
+msgstr "Esta impressora usa outra tabela de letras. O modo imagem desenha a comanda, e todas as letras saem certas."
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Try again"
+msgstr "Tentar de novo"
+
+msgid "Try another port speed. The self-test page of the printer usually shows the right one."
+msgstr "Tente outra velocidade da porta. A página de autoteste da impressora costuma mostrar a certa."
+
+msgid "USB or serial port"
+msgstr "USB ou porta serial"
+
+msgid "Use %s letters and test again"
+msgstr "Usar %s letras e testar de novo"
+
+msgid "Use image mode"
+msgstr "Usar modo imagem"
+
+msgid "Waiting"
+msgstr "Aguardando"
+
+msgid "What came out of the printer?"
+msgstr "O que saiu da impressora?"
+
+msgid "Whole shop"
+msgstr "Loja inteira"
+
+msgid "Wrong letters"
+msgstr "Letras erradas"
+
+msgid "You are not allowed to print orders."
+msgstr "Você não tem permissão para imprimir pedidos."
+
+msgid "You were logged out, and orders are not printing. Log in again and come back to this page."
+msgstr "Sua sessão foi encerrada e os pedidos não estão sendo impressos. Entre de novo e volte para esta página."
+
+msgid "[%s] Orders are waiting to be printed"
+msgstr "[%s] Há pedidos esperando impressão"
+
+msgid "the order was cancelled"
+msgstr "o pedido foi cancelado"
+
+msgid "the order was deleted"
+msgstr "o pedido foi excluído"
+
+msgid "✓ Sent to printer"
+msgstr "✓ Enviado à impressora"
+
+msgid "✗ NOT PRINTED"
+msgstr "✗ NÃO IMPRESSO"
+
+msgid "The site took too long to answer, and the browser no longer let this page open the app. Press Print again."
+msgstr "O site demorou a responder, e o navegador não deixou mais esta página abrir o aplicativo. Aperte Imprimir de novo."
+
+msgid "Keep this page open and the screen on. It beeps when something needs you."
+msgstr "Deixe esta página aberta e a tela acesa. Ela apita quando precisar de você."
+
+msgid "Set up this device: 1. Choose how it prints, below. 2. Press Test print. 3. Press Start."
+msgstr "Prepare este aparelho: 1. Escolha abaixo como ele imprime. 2. Aperte Imprimir teste. 3. Aperte Iniciar."
+
+msgid "Automatic printing is off. New orders will not print by themselves."
+msgstr "A impressão automática está desligada. Os pedidos novos não vão sair sozinhos."
+
+msgid "Turn it on"
+msgstr "Ligar"
+
+msgid "Waiting for new orders."
+msgstr "Esperando novos pedidos."
+
+msgid "Not printing yet. Press Test print to try the printer, then press Start."
+msgstr "Ainda não está imprimindo. Aperte Imprimir teste para experimentar a impressora e depois Iniciar."
+
+msgid "Experimental: works with a simulated printer, not yet confirmed on real ones. Run a test print first."
+msgstr "Experimental: funciona com impressora simulada, ainda sem confirmação em impressoras reais. Imprima um teste antes."
