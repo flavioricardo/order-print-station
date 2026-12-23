@@ -5,7 +5,9 @@
   "license": "GPL-2.0-or-later",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tests/run-unit.mjs",
+    "build:i18n": "node tools/build-i18n.mjs",
+    "build:zip": "node tools/build-zip.mjs",
+    "test": "node tests/run-unit.mjs && node tools/check-i18n.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
     "e2e:serve": "node tests/e2e/serve.mjs"
   },

@@ -283,6 +283,14 @@ add_action(
 					deactivate_plugins( $body['slug'], ! empty( $body['silent'] ) );
 				}
 				break;
+			case 'translate':
+				$mo = get_temp_dir() . 'opstation-e2e.mo';
+				file_put_contents( $mo, base64_decode( $body['mo'] ) );
+				load_textdomain( 'order-print-station', $mo, 'pt_BR' );
+				$one  = '%s order is waiting to be printed and no Print Station is open.';
+				$many = '%s orders are waiting to be printed and no Print Station is open.';
+				$out  = array( __( 'Paper width', 'order-print-station' ), _n( $one, $many, 1, 'order-print-station' ), _n( $one, $many, 2, 'order-print-station' ) );
+				break;
 			case 'call':
 				try {
 					$args = array_map(
