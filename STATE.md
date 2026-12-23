@@ -8,7 +8,7 @@
 
 ## Status
 
-- **Fase:** primeira versão em construção no branch `feat/v1`, sem repositório remoto.
+- **Fase:** primeira versão completa no branch `feat/v1`, sem repositório remoto. Falta papel e publicação.
 - **No ar:** nada.
 
 ## Decisões
@@ -22,3 +22,6 @@
 ## Pendências
 
 - [ ] **Testar a Mprinter-58MMB em "Bluetooth direto"** no Cardápio Zap (Chrome do Android) e anotar se aparece e imprime | [humano] impressora dele
+- [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
+- [ ] **OK para criar o repo público** `flavioricardo/order-print-station` e abrir o PR de `feat/v1` | [humano]
+- [ ] **`tests/mysql/race.sh` nunca rodou**: não há MySQL nesta máquina. Conferir o job `mysql` verde no primeiro PR antes de mergear
