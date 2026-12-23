@@ -15,6 +15,8 @@ export function blocks(ticket) {
 			line(`#${ticket.number}`, { align: 'center', bold: true }),
 			line(ticket.datetime, { align: 'center' }),
 		],
+		// Only on the test print: what fits a line, and the letters of the shop.
+		ticket.sample ? [{ kind: 'ruler', text: '1234567890' }, ...(ticket.alphabet ? [{ kind: 'alphabet', text: ticket.alphabet }] : [])] : [],
 		ticket.service_label ? [line(ticket.service_label, { align: 'center', bold: true, big: true })] : [],
 		ticket.items.flatMap((item) => [
 			pair({ label: `${item.qty}x ${item.name}`, value: item.total }),

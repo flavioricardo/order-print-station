@@ -72,3 +72,19 @@ test('bytes: resets the printer, plain ASCII only, big service', () => {
 	assert.ok(String.fromCharCode(...printed.slice(big.at)).trimStart().startsWith('DELIVERY'));
 	assert.match(Buffer.from(bytes).toString('latin1'), /\x1dV\x00[\r\n]*$/, 'ends by cutting');
 });
+
+test('bytes: the paper gets exactly the planned lines, at every width', () => {
+	for (const columns of [48, 42, 40, 32, 30, 28, 24]) {
+		for (const data of [huge, ticket({ sample: true, marks: ['TEST'] })]) {
+			const { printed } = parse(ticketToBytes(data, { columns }));
+			const onPaper = String.fromCharCode(...printed).split(/[\r\n]+/).map((l) => l.trimEnd()).filter(Boolean);
+			assert.deepEqual(onPaper, ticketToLines(data, { columns }).map((l) => l.trimEnd()).filter(Boolean), `${columns} columns`);
+		}
+	}
+});
+
+test('centered text is centered', () => {
+	const lines = ticketToLines(ticket(), { columns: 32 });
+	assert.ok(lines.includes(' '.repeat(12) + 'Cantina'));
+	assert.ok(lines.includes(' '.repeat(4) + 'DELIVERY'), 'big letters take two columns each');
+});

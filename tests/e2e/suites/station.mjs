@@ -1,0 +1,187 @@
+import { mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { root } from '../harness.mjs';
+
+const fake = readFileSync(path.join(root, 'tests/e2e/fake-printer.js'), 'utf8');
+const shots = path.join(root, '.superpowers/shots');
+mkdirSync(shots, { recursive: true });
+
+export default async function ({ t, base, control, call, browser, login }) {
+	const url = `${base}/wp-admin/admin.php?page=order-print-station`;
+	const now = () => Math.floor(Date.now() / 1000);
+	const outside = new Set();
+	const context = async () => {
+		const c = await (await browser()).newContext();
+		await c.addInitScript(fake);
+		c.on('request', (r) => { if (!r.url().startsWith(base) && /^http/.test(r.url()) && !r.url().startsWith('https://secure.gravatar.com/')) /* WordPress's own avatars */ outside.add(r.url()); });
+		(await login(c)).close();
+		return c;
+	};
+	const open = async (c) => {
+		const page = await c.newPage();
+		await page.goto(url);
+		return page;
+	};
+	const key = (page, k) => page.locator(`[data-key="${k}"]`);
+	const start = async (page) => {
+		await key(page, 'start').click();
+		await page.locator('.opstation-status.is-good').waitFor();
+	};
+	const printed = (page) => page.evaluate(() => window.__printer.jobs);
+	const until = async (page, fn, arg, timeout = 30_000) => page.waitForFunction(fn, arg, { timeout, polling: 100 }).then(() => true, () => false);
+	const count = (page, n, timeout) => until(page, (n) => window.__printer.jobs.length >= n, n, timeout);
+	const row = (page, id) => page.locator('.opstation-job', { hasText: `#${id}` }).first();
+	const order = async (body = { status: 'processing' }) => (await control('order', body)).id;
+	const live = async () => call('Settings', 'update', { auto: true }, now() - 5);
+
+	t.section('station: a new order');
+	const c1 = await context();
+	let page = await open(c1);
+	await page.locator('.opstation-empty').waitFor();
+	await key(page, 'auto').check();
+	t.ok(await until(page, () => true) && await key(page, 'auto').isChecked(), 'automatic printing is one click');
+	await start(page);
+	const id = await order();
+	t.ok(await count(page, 1, 15_000), 'prints within 15 s');
+	t.ok((await printed(page))[0].includes(`#${id}`), 'the ticket has the order number');
+	await row(page, id).getByText('Sent to printer').waitFor();
+	await page.reload();
+	await start(page);
+	await page.waitForTimeout(11_000);
+	t.eq((await printed(page)).length, 0, 'reloading does not print again');
+
+	t.section('station: reprint');
+	await key(page, `reprint-${(await call('Queue', 'visible', now()))[0].id}`).click();
+	t.ok(await count(page, 1), 'reprints');
+	t.ok((await printed(page))[0].includes('REPRINT'), 'and says so on paper');
+
+	t.section('station: a drop in the middle');
+	await page.evaluate(() => { window.__printer.failAfter = 2; });
+	const half = await order();
+	t.ok(await count(page, 2, 40_000), 'comes back by itself');
+	const last = (await printed(page)).at(-1);
+	t.ok(last.includes(`#${half}`) && last.includes('POSSIBLE DUPLICATE'), 'marked as a possible duplicate');
+
+	t.section('station: three failures');
+	await page.evaluate(() => { const p = window.__printer; p.failAfter = 0; const timer = setInterval(() => { p.failAfter ??= 0; }, 1); p.stop = () => { clearInterval(timer); p.failAfter = null; }; });
+	const bad = await order();
+	await row(page, bad).getByText('NOT PRINTED').waitFor({ timeout: 60_000 });
+	t.eq(await row(page, bad).getAttribute('class'), 'opstation-job is-failed', 'NOT PRINTED after the third');
+	await page.screenshot({ path: path.join(shots, 'failed-1280.png') });
+	const announced = await page.locator('.opstation [aria-live]').textContent();
+	t.ok(announced.includes(`#${bad}`) && announced.includes('NOT PRINTED'), 'announced to screen readers');
+	await page.evaluate(() => window.__printer.stop());
+	const before = (await printed(page)).length;
+	await row(page, bad).getByRole('button', { name: 'Try again' }).click();
+	t.ok(await count(page, before + 1), 'Try again prints it');
+
+	t.section('station: no printer, no Printed');
+	await page.evaluate(() => { window.__printer.down = true; window.__printer.drop(); });
+	await page.getByText('The printer is not connected').waitFor();
+	const waiting = await order();
+	await row(page, waiting).waitFor({ timeout: 20_000 });
+	t.ok((await row(page, waiting).textContent()).includes('Waiting'), 'the order waits');
+	await row(page, waiting).getByRole('button', { name: 'Skip' }).click();
+	await row(page, waiting).getByText('Skipped').waitFor();
+	t.ok(true, 'Skip ends it');
+	await page.evaluate(() => window.__printer.restore());
+	await page.locator('.opstation-status.is-good').waitFor({ timeout: 20_000 });
+	t.eq(/\bprinted\b/i.test((await page.locator('#opstation-root').innerText()).replace(/NOT PRINTED/g, '')), false, 'never claims an order was printed');
+
+	t.section('station: size, keyboard and focus');
+	await key(page, 'panel').click();
+	for (const width of [1280, 768, 320]) {
+		await page.setViewportSize({ width, height: 900 });
+		t.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px: no sideways scrolling`);
+		await page.screenshot({ path: path.join(shots, `panel-${width}.png`), fullPage: true });
+	}
+	const reached = new Set();
+	await page.locator('h1').first().evaluate((el) => { el.tabIndex = -1; el.focus(); });
+	for (let i = 0; i < 60; i++) {
+		await page.keyboard.press('Tab');
+		const k = await page.evaluate(() => document.activeElement?.dataset?.key);
+		if (k) reached.add(k);
+	}
+	const buttons = await page.locator('#opstation-root button:enabled').evaluateAll((all) => all.map((b) => b.dataset.key));
+	t.eq(buttons.filter((k) => !reached.has(k)), [], 'the keyboard reaches every button');
+	await key(page, 'panel').click();
+	await page.setViewportSize({ width: 1280, height: 900 });
+
+	t.section('station: two devices');
+	const c2 = await context();
+	const other = await open(c2);
+	await key(other, 'start').click();
+	await key(other, 'takeover').waitFor();
+	t.ok((await other.locator('.opstation-alerts').innerText()).includes('admin (Windows)') || process.platform !== 'win32', 'asks before taking over, and says from whom');
+	await page.evaluate(() => { window.__start = window.__printer.jobs.length; });
+	const five = [];
+	for (let i = 0; i < 5; i++) five.push(await order());
+	await key(other, 'takeover').click();
+	await page.getByText('Another device took over').first().waitFor({ timeout: 20_000 });
+	await until(other, (n) => window.__printer.jobs.length >= n, 5 - await page.evaluate(() => window.__printer.jobs.length - window.__start));
+	await page.waitForTimeout(3000);
+	const all = [...(await printed(page)).slice(await page.evaluate(() => window.__start)), ...await printed(other)];
+	t.eq(five.map((n) => all.filter((text) => text.includes(`#${n}`)).length), [1, 1, 1, 1, 1], 'five orders, one ticket each');
+
+	t.section('station: two tabs');
+	const tab = await open(c2);
+	await start(tab);
+	await other.getByText('Another device took over').first().waitFor({ timeout: 20_000 });
+	const had = (await printed(other)).length;
+	await order();
+	t.ok(await count(tab, 1, 15_000), 'the last tab prints');
+	t.eq((await printed(other)).length, had, 'the first one does not');
+	await other.close();
+	await page.close();
+
+	t.section('station: a day with the page open');
+	await tab.evaluate(() => { window.wp.apiFetch.nonceMiddleware.nonce = 'stale00000'; });
+	await order();
+	t.ok(await count(tab, 2, 15_000), 'an old nonce renews itself');
+	const cookies = await c2.cookies();
+	await c2.clearCookies();
+	await tab.getByText('You were logged out').first().waitFor({ timeout: 15_000 });
+	t.ok(true, 'an expired login is shown within 15 s');
+	await c2.addCookies(cookies);
+	await tab.locator('.opstation-status.is-good').waitFor({ timeout: 15_000 });
+	t.ok(true, 'and it goes on after logging in again');
+	await c2.setOffline(true);
+	await tab.getByText('No connection to your site').first().waitFor({ timeout: 15_000 });
+	await c2.setOffline(false);
+	await tab.locator('.opstation-status.is-good').waitFor({ timeout: 15_000 });
+	t.ok(true, 'a lost network is shown and heals');
+	await tab.close();
+
+	t.section('station: old orders');
+	await control('reset');
+	await live();
+	await call('Queue', 'enqueue', await order({ status: 'pending' }), 'manual', now() - 2400);
+	const later = await open(c2);
+	await start(later);
+	await later.getByText('has waited more than 30 minutes').waitFor();
+	t.eq((await printed(later)).length, 0, 'asks first');
+	await key(later, 'print-old').click();
+	t.ok(await count(later, 1), 'Print all prints them');
+	await call('Queue', 'enqueue', await order({ status: 'pending' }), 'manual', now() - 2400);
+	await key(later, 'skip-old').click({ timeout: 20_000 });
+	await later.locator('.opstation-job.is-dismissed').waitFor();
+	t.eq((await printed(later)).length, 1, 'Skip does not');
+
+	t.section('station: system window');
+	await key(later, 'panel').click();
+	await later.evaluate(() => { window.__calls = 0; window.print = () => { window.__calls++; }; });
+	await key(later, 'method-system').check();
+	const tapped = await order();
+	await row(later, tapped).getByRole('button', { name: 'Print' }).waitFor({ timeout: 20_000 });
+	t.eq(await later.evaluate(() => window.__calls), 0, 'waits for a tap');
+	await row(later, tapped).getByRole('button', { name: 'Print' }).click();
+	await row(later, tapped).getByText('Sent to printer').waitFor();
+	t.eq(await later.evaluate(() => window.__calls), 1, 'one print window per tap');
+	await later.emulateMedia({ media: 'print' });
+	t.eq(await later.evaluate(() => [...document.body.children].filter((el) => getComputedStyle(el).display !== 'none' && !['SCRIPT', 'STYLE'].includes(el.tagName)).map((el) => el.id)), ['opstation-print'], 'only the ticket goes to paper');
+	t.ok((await later.locator('#opstation-print').innerText()).includes(`#${tapped}`), 'and it is the right one');
+
+	t.eq([...outside], [], 'nothing leaves the site');
+	await c1.close();
+	await c2.close();
+}

@@ -33,22 +33,32 @@ final class Ticket {
 		return trim( (string) preg_replace( '/[\x{00}-\x{09}\x{0b}-\x{1f}\x{7f}-\x{9f}]/u', '', $text ) );
 	}
 
-	public static function build( \WC_Order $order ): array {
-		// The station's user may read wp-admin in another language than the shop's.
+	/**
+	 * Runs in the shop's language. The station's user may read wp-admin in another.
+	 */
+	private static function in_shop_language( callable $make ): array {
 		$switched = switch_to_locale( get_locale() );
 		try {
-			/**
-			 * Filters what is printed for an order.
-			 *
-			 * @param array     $ticket Ticket data. Text only, no HTML.
-			 * @param \WC_Order $order  The order.
-			 */
-			return (array) apply_filters( 'order_print_station_ticket', self::from_order( $order ), $order );
+			return (array) $make();
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();
 			}
 		}
+	}
+
+	public static function build( \WC_Order $order ): array {
+		return self::in_shop_language(
+			static function () use ( $order ) {
+				/**
+				 * Filters what is printed for an order.
+				 *
+				 * @param array     $ticket Ticket data. Text only, no HTML.
+				 * @param \WC_Order $order  The order.
+				 */
+				return apply_filters( 'order_print_station_ticket', self::from_order( $order ), $order );
+			}
+		);
 	}
 
 	private static function from_order( \WC_Order $order ): array {
@@ -168,6 +178,10 @@ final class Ticket {
 
 	/** Made-up order for the test print. */
 	public static function sample(): array {
+		return self::in_shop_language( array( self::class, 'sample_order' ) );
+	}
+
+	private static function sample_order(): array {
 		$code  = get_woocommerce_currency();
 		$price = static function ( float $amount ) use ( $code ): string {
 			return self::plain( wc_price( $amount, array( 'currency' => $code ) ) );
@@ -201,7 +215,7 @@ final class Ticket {
 				'code'   => $code,
 				'symbol' => self::plain( get_woocommerce_currency_symbol( $code ) ),
 			),
-			'marks'         => array(),
+			'marks'         => array( __( 'TEST', 'order-print-station' ) ),
 			'sample'        => true,
 		);
 	}

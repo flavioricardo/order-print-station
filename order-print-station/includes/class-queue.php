@@ -292,6 +292,10 @@ final class Queue {
 		return (int) $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'dismissed', error_code = 'skipped', updated_at = %d WHERE state IN ('waiting','retrying') AND created_at < %d", self::table(), $now, $now - self::OLD_AFTER ) );
 	}
 
+	public static function is_old( array $job, int $now ): bool {
+		return $job['created_at'] < $now - self::OLD_AFTER;
+	}
+
 	public static function count_old( int $now ): int {
 		global $wpdb;
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE state IN ('waiting','retrying') AND created_at < %d", self::table(), $now - self::OLD_AFTER ) );

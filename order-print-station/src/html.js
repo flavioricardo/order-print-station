@@ -22,7 +22,8 @@ export function ticketToElement(ticket, { paper }) {
 			continue;
 		}
 		const weight = block.bold ? '700' : '400';
-		if (block.kind === 'line') {
+		if (block.kind === 'ruler') continue;
+		if (block.kind !== 'pair') {
 			const line = el('div', { fontWeight: weight, textAlign: block.align ?? 'start', fontSize: block.big ? '22px' : '', paddingInlineStart: block.indent ? '3mm' : '' }, block.text);
 			line.dir = 'auto';
 			root.append(line);

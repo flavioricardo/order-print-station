@@ -2,7 +2,7 @@ import ReceiptPrinterEncoder from '@point-of-sale/receipt-printer-encoder';
 import { blocks, wrap } from './layout.js';
 import { toAscii } from './text.js';
 
-/** Blocks as lines that fit: { text, align, bold, big }. */
+/** Blocks as lines that fit, already centered: { text, bold, big }. */
 function layout(ticket, columns) {
 	const ascii = (text) => toAscii(text, ticket.currency);
 	const within = (width) => (text) => text.length <= width;
@@ -11,10 +11,15 @@ function layout(ticket, columns) {
 		if (block.kind === 'rule') {
 			// Hyphens: the drawing characters change with the printer's table.
 			lines.push({ text: '-'.repeat(columns) });
+		} else if (block.kind === 'ruler') {
+			lines.push({ text: block.text.repeat(columns / block.text.length + 1).slice(0, columns) });
+		} else if (block.kind === 'alphabet') {
+			// Only images can show it.
 		} else if (block.kind === 'line') {
 			const indent = ' '.repeat(block.indent ?? 0);
 			const width = block.big ? Math.floor(columns / 2) : columns - indent.length;
-			lines.push(...wrap(ascii(block.text), within(width)).map((text) => ({ ...block, text: indent + text })));
+			const pad = (text) => (block.align === 'center' ? ' '.repeat(Math.floor((width - text.length) / 2)) : indent) + text;
+			lines.push(...wrap(ascii(block.text), within(width)).map((text) => ({ text: pad(text), bold: block.bold, big: block.big })));
 		} else {
 			const right = ascii(block.right).trim();
 			const room = columns - right.length - 1;
@@ -33,10 +38,11 @@ function layout(ticket, columns) {
 export const ticketToLines = (ticket, { columns }) => layout(ticket, columns).map((line) => line.text);
 
 export function ticketToBytes(ticket, { columns }) {
-	const encoder = new ReceiptPrinterEncoder({ language: 'esc-pos', columns, codepageMapping: 'epson' });
+	// The encoder only knows some widths. Lines are already cut to ours, so it gets the widest.
+	const encoder = new ReceiptPrinterEncoder({ language: 'esc-pos', columns: 48, codepageMapping: 'epson' });
 	encoder.initialize().codepage('auto');
-	for (const { text, align = 'left', bold = false, big = false } of layout(ticket, columns)) {
-		encoder.align(align).bold(bold).size(big ? 2 : 1, big ? 2 : 1).line(text);
+	for (const { text, bold = false, big = false } of layout(ticket, columns)) {
+		encoder.bold(bold).size(big ? 2 : 1, big ? 2 : 1).line(text);
 	}
-	return encoder.align('left').bold(false).size(1, 1).newline(3).cut().encode();
+	return encoder.bold(false).size(1, 1).newline(3).cut().encode();
 }

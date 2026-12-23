@@ -4,6 +4,7 @@
   "type": "module",
   "license": "GPL-2.0-or-later",
   "scripts": {
+    "build": "node tools/build.mjs",
     "test": "node tests/run-unit.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
     "e2e:serve": "node tests/e2e/serve.mjs"

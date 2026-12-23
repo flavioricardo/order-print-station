@@ -31,10 +31,16 @@ function place(ticket, width, ctx) {
 			y += 14;
 			continue;
 		}
+		if (block.kind === 'ruler') {
+			put('◀', block, 'left');
+			put('▶', block, 'right');
+			y += Math.ceil(SIZE * 1.3);
+			continue;
+		}
 		ctx.font = font(block);
 		const step = Math.ceil((block.big ? SIZE * 2 : SIZE) * 1.3);
 		const within = (room) => (text) => measure(text) <= room;
-		if (block.kind === 'line') {
+		if (block.kind !== 'pair') {
 			for (const text of wrap(block.text, within(inner - (block.indent ?? 0) * (SIZE / 2)))) {
 				put(text, block);
 				y += step;

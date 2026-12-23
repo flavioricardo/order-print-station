@@ -175,7 +175,12 @@ final class Rest {
 		}
 		return array(
 			'active'    => $active,
-			'jobs'      => array_map( array( self::class, 'view' ), Queue::visible( $now ) ),
+			'jobs'      => array_map(
+				static function ( $job ) use ( $now ) {
+					return self::view( $job ) + array( 'old' => Queue::is_old( $job, $now ) );
+				},
+				Queue::visible( $now )
+			),
 			'old_count' => Queue::count_old( $now ),
 			'settings'  => Settings::get(),
 			'now'       => $now,
