@@ -12,10 +12,10 @@ wp() { php -d memory_limit=512M "$work/wp-cli.phar" --path="$work/site" --allow-
 wp core download --quiet
 wp config create --dbhost="$DB_HOST" --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --quiet
 wp core install --url=http://race.test --title=Race --admin_user=admin --admin_password=password --admin_email=admin@race.test --skip-email
-wp plugin install woocommerce --activate
+wp plugin install woocommerce
 cp -r "$repo/order-print-station" "$work/site/wp-content/plugins/"
-wp plugin activate order-print-station
-wp plugin list
+# Both at once: the first admin load after WooCommerce alone is activated ends early, in silence.
+wp plugin activate woocommerce order-print-station
 wp plugin is-active order-print-station || { echo 'FAIL: the plugin did not stay active'; exit 1; }
 
 cat > "$work/claim.php" <<'PHP'
