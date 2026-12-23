@@ -159,6 +159,7 @@ final class Rest {
 	}
 
 	public static function poll( \WP_REST_Request $request ): array {
+		Queue::repair();
 		$now     = Clock::now();
 		$active  = Station::owns( $request['station_id'] );
 		$sending = $request['sending'];

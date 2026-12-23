@@ -135,6 +135,22 @@ export default async function ({ t, base, control, call, api, client }) {
 	const settings = (await api('/settings', { statuses: ['on-hold'], email_alert: false })).body;
 	t.eq([settings.statuses, settings.email_alert, settings.auto], [['on-hold'], false, true], 'settings');
 
+	t.section('rest: taking over while the old station polls');
+	t.eq((await control('touch-race')).owner, 'new-tab', 'the new device keeps the queue');
+	await call('Station', 'start', s1.station_id, s1.device_id, s1.name, true, now());
+
+	t.section('rest: a site copied without the queue table');
+	await call('Settings', 'update', { auto: false }, now());
+	await call('Settings', 'update', { auto: true, statuses: ['processing'] }, now() - 60);
+	await control('drop-table');
+	const { id: orphan } = await control('order', { status: 'processing' });
+	await control('option', { opstation_last_catch_up: 0 });
+	const healed = (await poll(s1)).jobs;
+	t.ok(healed.some((j) => j.order_id === orphan), 'the page brings the table back, with the order that missed it');
+	await control('clear-log');
+	await call('Settings', 'update', { auto: false }, now());
+	for (const j of healed) await call('Queue', 'dismiss', j.id, 'skipped', now());
+
 	t.section("rest: the shop's language");
 	await control('admin-locale', { locale: 'pt_BR' });
 	await control('option', { e2e_ticket_locale: 1 });

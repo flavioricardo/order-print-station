@@ -31,6 +31,20 @@ add_filter(
 	2
 );
 
+// Building WooCommerce's own e-mails crashes PHP 7.4 in WASM, with or without this plugin.
+if ( PHP_VERSION_ID < 80000 ) {
+	add_filter(
+		'woocommerce_email_classes',
+		static function ( $emails ) {
+			foreach ( $emails as $email ) {
+				$email->enabled = 'no';
+			}
+			return $emails;
+		},
+		99
+	);
+}
+
 // Keeps mail inside the test instead of sending it.
 add_filter(
 	'pre_wp_mail',
@@ -148,7 +162,7 @@ add_action(
 				if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}opstation_jobs'" ) ) {
 					$wpdb->query( "DELETE FROM {$wpdb->prefix}opstation_jobs" );
 				}
-				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale' ) as $name ) {
+				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale' ) as $name ) {
 					delete_option( $name );
 				}
 				break;
@@ -254,6 +268,18 @@ add_action(
 			case 'clear-orders':
 				$out = array( 'posts' => (int) $wpdb->query( "DELETE FROM {$wpdb->posts} WHERE post_type LIKE 'shop_order%'" ), 'hpos' => (int) $wpdb->query( "DELETE FROM {$wpdb->prefix}wc_orders" ) );
 				wp_cache_flush();
+				break;
+			case 'touch-race':
+				// The old station polls: it reads that it owns the queue, and another device takes over before it writes.
+				$before = get_option( 'opstation_station' );
+				OrderPrintStation\Station::start( 'new-tab', 'new-device', 'New', true, time() );
+				$stale = static function () use ( $before ) {
+					return $before;
+				};
+				add_filter( 'pre_option_opstation_station', $stale );
+				OrderPrintStation\Station::touch( $before['id'], time() );
+				remove_filter( 'pre_option_opstation_station', $stale );
+				$out = array( 'owner' => OrderPrintStation\Station::active( time() )['id'] );
 				break;
 			case 'clear-log':
 				if ( file_exists( WP_CONTENT_DIR . '/debug.log' ) ) {

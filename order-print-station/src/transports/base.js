@@ -1,7 +1,7 @@
 import { ticketToBytes } from '../escpos.js';
 import { canvasToBytes, drawTicket } from '../raster.js';
 
-/** Codes: not_connected, write_failed, timeout, no_service, cancelled, unsupported. */
+/** Codes: not_connected, write_failed, timeout, no_service, cancelled, unsupported, tap_expired. */
 export class PrintError extends Error {
 	constructor(code, cause) {
 		super(cause?.message ? `${code}: ${cause.message}` : code, { cause });

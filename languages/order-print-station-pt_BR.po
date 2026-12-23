@@ -407,3 +407,6 @@ msgstr "✓ Enviado à impressora"
 
 msgid "✗ NOT PRINTED"
 msgstr "✗ NÃO IMPRESSO"
+
+msgid "The site took too long to answer, and the browser no longer let this page open the app. Press Print again."
+msgstr "O site demorou a responder, e o navegador não deixou mais esta página abrir o aplicativo. Aperte Imprimir de novo."

@@ -177,6 +177,7 @@ final class Admin {
 			'error_not_connected'   => __( 'Could not connect to the printer. Check that it is on, close to this device and not in use by another one.', 'order-print-station' ),
 			'error_write_failed'    => __( 'The connection dropped while printing.', 'order-print-station' ),
 			'error_timeout'         => __( 'The printer stopped answering.', 'order-print-station' ),
+			'error_tap_expired'     => __( 'The site took too long to answer, and the browser no longer let this page open the app. Press Print again.', 'order-print-station' ),
 			'error_unsupported'     => __( 'This browser cannot print this way.', 'order-print-station' ),
 		);
 	}

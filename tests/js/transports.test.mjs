@@ -259,6 +259,13 @@ test('RawBT: hands the bytes to the app and needs a tap', async () => {
 	assert.deepEqual(Buffer.from(data, 'base64'), bytes());
 });
 
+test('RawBT: never claims to have sent when the tap is too old for the browser', async () => {
+	const location = { href: '' };
+	const t = createTransport(device({ method: 'rawbt' }), { location, userAgent: 'Android', tapped: () => false });
+	await assert.rejects(t.print(ticket()), code('tap_expired'));
+	assert.equal(location.href, '');
+});
+
 test('system: a tap unless the device prints silently', async () => {
 	const shown = [];
 	const env = { print: async (t, d) => { shown.push([t.number, d.paper]); } };

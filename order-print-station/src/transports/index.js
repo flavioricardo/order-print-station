@@ -14,6 +14,8 @@ export const browserEnv = () => ({
 	location: window.location,
 	userAgent: navigator.userAgent,
 	isSecureContext: window.isSecureContext,
+	/** Whether the browser still counts the last tap. */
+	tapped: () => navigator.userActivation?.isActive ?? true,
 	print: printOnPage,
 });
 

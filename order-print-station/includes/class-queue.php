@@ -65,6 +65,15 @@ final class Queue {
 		}
 	}
 
+	/** Sites copied or moved by hand can arrive with our options and without our table. */
+	public static function repair(): void {
+		global $wpdb;
+		if ( ! $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( self::table() ) ) ) ) {
+			self::install();
+			delete_option( 'opstation_last_catch_up' );
+		}
+	}
+
 	/** Casts a row and drops what only the claimer may know. */
 	private static function job( array $row ): array {
 		return array(

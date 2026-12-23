@@ -6,9 +6,10 @@ Impressora: Mprinter-58MMB (58 mm, Bluetooth e USB).
 ## Preparar
 
 1. Instalar `build/order-print-station.zip` num site HTTPS de teste com WooCommerce. Não usar loja com pedidos reais.
-2. WooCommerce > Print Station > Printer and settings: escolher a forma de imprimir.
-3. Apertar Test print e responder o que saiu, até "It looks right".
-4. Ligar "Print new orders automatically" e apertar Start.
+2. O pacote sai em inglês: a tradução vem do WordPress.org depois da aprovação. Para testar em português, copiar `languages/order-print-station-pt_BR.mo` para `wp-content/languages/plugins/` do site.
+3. WooCommerce > Print Station > Printer and settings: escolher a forma de imprimir.
+4. Apertar Test print e responder o que saiu, até "It looks right".
+5. Ligar "Print new orders automatically" e apertar Start.
 
 ## Roteiro e resultados
 
@@ -17,6 +18,8 @@ Impressora: Mprinter-58MMB (58 mm, Bluetooth e USB).
 | RawBT, Android | Test print | Comanda com TEST e régua inteira numa linha | | |
 | RawBT, Android | Fazer 1 pedido, tocar em Print | Uma comanda | | |
 | RawBT, Android | Fazer 3 pedidos seguidos, tocar em cada | Três comandas, na ordem | | |
+| RawBT, Android | Tocar em Print com internet bem lenta | O app abre, ou a tela pede novo toque; nunca "Sent" sem o app abrir | | |
+| Janela do sistema, iPhone | Tocar em Print | A janela de impressão abre | | |
 | Windows, porta COM | Parear, Test print | Comanda com TEST | | |
 | Windows, porta COM | Fazer 1 pedido sem tocar em nada | Sai em até 15 s | | |
 | Windows, porta COM | Desligar a impressora no meio de uma comanda | Tela avisa; não diz enviado | | |

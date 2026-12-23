@@ -59,7 +59,7 @@ The plugin sends nothing to its author or to any outside service. Order data goe
 
 Its own table keeps the order number, the state of each print, times, attempts and an error code. It holds no names, phones or addresses. Finished rows are deleted after 30 days.
 
-The warning e-mail goes to your site's admin address through your own site. It says how many orders are waiting, without customer data.
+The warning e-mail goes to whoever receives WooCommerce's New order e-mail, sent by your own site. It says how many orders are waiting, without customer data.
 
 == Installation ==
 

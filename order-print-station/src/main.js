@@ -63,10 +63,15 @@ createUi({
 	},
 });
 
+const tick = () => controller.tick();
+const tickHere = () => setInterval(tick, 10_000);
 try {
-	new Worker(config.urls.ticker).onmessage = () => controller.tick();
+	const ticker = new Worker(config.urls.ticker);
+	ticker.onmessage = tick;
+	// A security plugin or a missing file blocks it without throwing.
+	ticker.addEventListener('error', tickHere, { once: true });
 } catch {
-	setInterval(() => controller.tick(), 10_000);
+	tickHere();
 }
 document.addEventListener('visibilitychange', () => {
 	if (document.visibilityState !== 'visible') return;

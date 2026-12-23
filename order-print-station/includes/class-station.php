@@ -13,13 +13,26 @@ final class Station {
 
 	const OPTION = 'opstation_station';
 
+	/**
+	 * Last sign of life, apart from who owns the queue. Written together, a poll
+	 * from the old station could undo a takeover and leave both stopped.
+	 */
+	const SEEN = 'opstation_seen';
+
 	/** A station polls every 10 s. Silent for this long, it is gone. */
 	const ACTIVE_FOR = 90;
 
 	/** The station that owns the queue, even if it went silent. */
 	private static function current(): ?array {
 		$station = get_option( self::OPTION );
-		return is_array( $station ) && isset( $station['id'], $station['device_id'], $station['name'], $station['seen_at'] ) ? $station : null;
+		if ( ! is_array( $station ) || ! isset( $station['id'], $station['device_id'], $station['name'], $station['seen_at'] ) ) {
+			return null;
+		}
+		$seen = get_option( self::SEEN );
+		if ( isset( $seen['id'], $seen['at'] ) && $seen['id'] === $station['id'] ) {
+			$station['seen_at'] = max( $station['seen_at'], $seen['at'] );
+		}
+		return $station;
 	}
 
 	/** The station that is printing now. */
@@ -61,10 +74,15 @@ final class Station {
 	}
 
 	public static function touch( string $id, int $now ): void {
-		$station = self::current();
-		if ( $station && $station['id'] === $id ) {
-			$station['seen_at'] = $now;
-			update_option( self::OPTION, $station, false );
+		if ( self::owns( $id ) ) {
+			update_option(
+				self::SEEN,
+				array(
+					'id' => $id,
+					'at' => $now,
+				),
+				false
+			);
 		}
 	}
 }

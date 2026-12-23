@@ -181,6 +181,19 @@ export default async function ({ t, base, control, call, browser, login }) {
 	t.eq(await later.evaluate(() => [...document.body.children].filter((el) => getComputedStyle(el).display !== 'none' && !['SCRIPT', 'STYLE'].includes(el.tagName)).map((el) => el.id)), ['opstation-print'], 'only the ticket goes to paper');
 	t.ok((await later.locator('#opstation-print').innerText()).includes(`#${tapped}`), 'and it is the right one');
 
+	t.section('station: background timer blocked');
+	await later.close();
+	await control('reset');
+	await live();
+	await c2.route('**/ticker-worker.js*', (route) => route.abort());
+	const slow = await open(c2);
+	await key(slow, 'panel').click();
+	await key(slow, 'method-bluetooth').check();
+	await start(slow);
+	await slow.waitForTimeout(3000);
+	await order();
+	t.ok(await count(slow, 1, 25_000), 'orders still print');
+
 	t.eq([...outside], [], 'nothing leaves the site');
 	await c1.close();
 	await c2.close();

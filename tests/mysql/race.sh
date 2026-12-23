@@ -18,28 +18,35 @@ wp plugin activate order-print-station --quiet
 
 cat > "$work/claim.php" <<'PHP'
 <?php
-// Everybody starts in the same instant.
-while ( microtime( true ) < (float) getenv( 'START_AT' ) ) {
+// Everybody loads WordPress first and then starts in the same instant.
+touch( getenv( 'GATE' ) . '/ready-' . getmypid() );
+while ( ! file_exists( getenv( 'GATE' ) . '/go' ) ) {
 	usleep( 200 );
 }
 while ( $job = OrderPrintStation\Queue::claim( 'race-' . getmypid(), time() ) ) {
-	echo getmypid(), ' ', $job['id'], "\n";
+	echo 'claim ', getmypid(), ' ', $job['id'], "\n";
 }
 PHP
 
 for round in 1 2 3 4 5; do
 	wp eval 'global $wpdb; $wpdb->query( "DELETE FROM {$wpdb->prefix}opstation_jobs" ); for ( $i = 1; $i <= 20; $i++ ) { OrderPrintStation\Queue::enqueue( $i, "auto", time() ); }'
-	START_AT=$(($(date +%s) + 8)); export START_AT
+	GATE="$work/gate-$round"; export GATE; mkdir "$GATE"
 	pids=()
 	for n in $(seq 10); do
 		wp eval-file "$work/claim.php" > "$work/claims-$round-$n" &
 		pids+=($!)
 	done
+	for _ in $(seq 180); do
+		[ "$(find "$GATE" -name 'ready-*' | wc -l)" -eq 10 ] && break
+		sleep 1
+	done
+	touch "$GATE/go"
 	for pid in "${pids[@]}"; do wait "$pid"; done
 
-	total=$(cat "$work"/claims-"$round"-* | wc -l)
-	different=$(cat "$work"/claims-"$round"-* | awk '{print $2}' | sort -u | wc -l)
-	processes=$(cat "$work"/claims-"$round"-* | awk '{print $1}' | sort -u | wc -l)
+	claims=$(cat "$work"/claims-"$round"-* | grep '^claim ')
+	total=$(wc -l <<< "$claims")
+	different=$(awk '{print $3}' <<< "$claims" | sort -u | wc -l)
+	processes=$(awk '{print $2}' <<< "$claims" | sort -u | wc -l)
 	left=$(wp eval 'echo OrderPrintStation\Queue::count_waiting();')
 	echo "round $round: $total claims, $different different jobs, $left left, $processes processes got some"
 	if [ "$total" -ne 20 ] || [ "$different" -ne 20 ] || [ "$left" -ne 0 ]; then

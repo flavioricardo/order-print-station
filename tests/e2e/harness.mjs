@@ -25,10 +25,12 @@ export async function startWordPress({ port, php = '8.3', wp = 'latest', pluginD
 		}),
 	);
 
+	// Ten times faster requests. PHP 7.4 in WASM cannot allocate the shared memory.
+	const opcache = php === '7.4' ? [] : ['--php-ini', 'opcache.file_cache_only', '0', '--php-ini', 'opcache.max_accelerated_files', '10000', '--php-ini', 'opcache.memory_consumption', '192', '--php-ini', 'opcache.revalidate_freq', '0'];
 	const bin = path.join(root, 'node_modules/@wp-playground/cli/wp-playground.js');
 	const child = spawn(
 		process.execPath,
-		[bin, 'server', '--port', String(port), '--php', php, '--wp', wp, '--workers', '4', '--php-ini', 'opcache.file_cache_only', '0', '--php-ini', 'opcache.max_accelerated_files', '10000', '--php-ini', 'opcache.memory_consumption', '192', '--php-ini', 'opcache.revalidate_freq', '0', '--define-bool', 'DISABLE_WP_CRON', 'true', '--define-bool', 'WP_DEBUG', 'true', '--define-bool', 'WP_DEBUG_LOG', 'true', '--define-bool', 'WP_DEBUG_DISPLAY', 'false', '--mount-dir', pluginDir, '/wordpress/wp-content/plugins/order-print-station', '--mount-dir', path.join(root, 'tests/e2e'), '/e2e', '--blueprint', blueprintPath, '--verbosity', 'quiet'],
+		[bin, 'server', '--port', String(port), '--php', php, '--wp', wp, '--workers', '4', ...opcache, '--define-bool', 'DISABLE_WP_CRON', 'true', '--define-bool', 'WP_DEBUG', 'true', '--define-bool', 'WP_DEBUG_LOG', 'true', '--define-bool', 'WP_DEBUG_DISPLAY', 'false', '--mount-dir', pluginDir, '/wordpress/wp-content/plugins/order-print-station', '--mount-dir', path.join(root, 'tests/e2e'), '/e2e', '--blueprint', blueprintPath, '--verbosity', 'quiet'],
 		{ cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] },
 	);
 	let log = '';
