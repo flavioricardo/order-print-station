@@ -22,7 +22,6 @@ namespace OrderPrintStation;
 
 defined( 'ABSPATH' ) || exit;
 
-
 define( 'OPSTATION_VERSION', '0.1.0' );
 define( 'OPSTATION_FILE', __FILE__ );
 
@@ -42,6 +41,7 @@ add_action(
 );
 
 register_activation_hook( __FILE__, array( Queue::class, 'install' ) );
+register_deactivation_hook( __FILE__, array( Watchdog::class, 'unschedule' ) );
 
 add_action(
 	'plugins_loaded',
@@ -52,5 +52,7 @@ add_action(
 		Queue::maybe_install();
 		Intake::register();
 		Rest::register();
+		Admin::register();
+		Watchdog::register();
 	}
 );

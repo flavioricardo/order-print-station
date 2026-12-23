@@ -54,14 +54,22 @@ const ctx = {
 
 let crashed = false;
 try {
+	// Playground installs WooCommerce without the order tables every new shop has.
+	const hpos = process.env.E2E_HPOS !== 'no';
+	await control('hpos', { on: hpos });
+	// A server kept up between runs collects hundreds of orders.
+	await control('clear-orders');
+	await control('clear-log');
 	const dump = await control('dump');
-	console.log(`PHP ${dump.php}, WordPress ${dump.wp}, WooCommerce ${dump.wc}`);
+	console.log(`PHP ${dump.php}, WordPress ${dump.wp}, WooCommerce ${dump.wc}, orders in ${dump.hpos ? 'their own tables (HPOS)' : 'posts'}`);
+	t.eq(dump.hpos, hpos, 'orders are stored where this run says');
 	t.ok(dump.php.startsWith(process.env.E2E_PHP ?? '8.3'), 'running on the requested PHP');
 	for (const name of wanted) {
 		t.section(name);
 		await control('reset');
 		const suite = await import(`./suites/${name}.mjs`);
 		await suite.default(ctx);
+		t.eq((await control('dump')).debug_log, '', `${name}: nothing from the plugin in debug.log`);
 	}
 } catch (error) {
 	crashed = true;

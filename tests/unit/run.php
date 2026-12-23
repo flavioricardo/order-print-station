@@ -5,6 +5,8 @@ ini_set( 'display_errors', '1' );
 
 define( 'ABSPATH', '/tmp/' );
 define( 'DAY_IN_SECONDS', 86400 );
+define( 'HOUR_IN_SECONDS', 3600 );
+define( 'MINUTE_IN_SECONDS', 60 );
 $GLOBALS['t_pass'] = 0;
 $GLOBALS['t_fail'] = 0;
 

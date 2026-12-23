@@ -137,6 +137,7 @@ add_action(
 					'wp'                => get_bloginfo( 'version' ),
 					'wc'                => defined( 'WC_VERSION' ) ? WC_VERSION : null,
 					'php'               => PHP_VERSION,
+					'hpos'              => class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled(),
 					'plugin_active'     => is_plugin_active( $slug ),
 					'hpos_compatible'   => in_array( 'custom_order_tables', $ok, true ),
 					'blocks_compatible' => in_array( 'cart_checkout_blocks', $ok, true ),
@@ -225,6 +226,39 @@ add_action(
 				$product->set_regular_price( '10' );
 				$product->set_virtual( true );
 				$out = array( 'product' => $product->save() );
+				break;
+			case 'hpos':
+				$sync = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\DataSynchronizer::class );
+				if ( ! $sync->check_orders_table_exists() ) {
+					$sync->create_database_tables();
+				}
+				// Straight to the database: WooCommerce refuses the switch while old test orders are unsynced.
+				$wpdb->update( $wpdb->options, array( 'option_value' => $body['on'] ? 'yes' : 'no' ), array( 'option_name' => 'woocommerce_custom_orders_table_enabled' ) );
+				wp_cache_flush();
+				// The list hides its actions column until the user shows it.
+				update_user_meta( 1, 'managewoocommerce_page_wc-orderscolumnshidden', array() );
+				update_user_meta( 1, 'manageedit-shop_ordercolumnshidden', array() );
+				break;
+			case 'leftovers':
+				$out = array(
+					'table'     => (bool) $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}opstation_jobs'" ),
+					'options'   => array_values( $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'opstation%'" ) ),
+					'scheduled' => array_values( array_filter( array( 'opstation_check', 'opstation_cleanup' ), 'as_has_scheduled_action' ) ),
+				);
+				break;
+			case 'uninstall':
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				// Runs uninstall.php without deleting the files.
+				uninstall_plugin( $body['slug'] );
+				break;
+			case 'clear-orders':
+				$out = array( 'posts' => (int) $wpdb->query( "DELETE FROM {$wpdb->posts} WHERE post_type LIKE 'shop_order%'" ), 'hpos' => (int) $wpdb->query( "DELETE FROM {$wpdb->prefix}wc_orders" ) );
+				wp_cache_flush();
+				break;
+			case 'clear-log':
+				if ( file_exists( WP_CONTENT_DIR . '/debug.log' ) ) {
+					file_put_contents( WP_CONTENT_DIR . '/debug.log', '' );
+				}
 				break;
 			case 'drop-table':
 				$wpdb->query( "DROP TABLE {$wpdb->prefix}opstation_jobs" );

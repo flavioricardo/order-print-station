@@ -70,6 +70,8 @@ export default async function ({ t, base, control, call }) {
 	t.eq((await control('get-order', { id: receipt.order_id })).status, 'processing', 'the order is processing');
 	t.ok((await control('wc-log')).log.includes(`${receipt.order_id}`), 'the failure is in the WooCommerce log');
 	await call('Queue', 'install');
+	// The database errors above were on purpose.
+	await control('clear-log');
 	t.ok((await call('Intake', 'catch_up', now())) >= 1, 'the sweep finds it');
 	t.eq((await jobs(receipt.order_id)).length, 1, 'and queues it');
 	t.eq(await call('Intake', 'catch_up', now()), 0, 'a second sweep adds nothing');
