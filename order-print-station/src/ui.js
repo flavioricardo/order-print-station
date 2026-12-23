@@ -164,10 +164,12 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		return ['good', getTransport().name ? s('status_connected_to', getTransport().name) : s('status_connected')];
 	}
 
+	/** What one render has to tell screen readers. */
+	let news = [];
 	let toldStatus;
 	function renderHeader() {
 		const [tone, text] = status();
-		if (toldStatus && toldStatus !== text) nodes.live.textContent = text;
+		if (toldStatus && toldStatus !== text) news.push(text);
 		toldStatus = text;
 		const transport = getTransport();
 		const canStart = ['idle', 'offline', 'logged_out'].includes(state.phase) && !local.busyName;
@@ -192,7 +194,7 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		const add = (tone, text, ...actions) => list.push({ tone, text, actions });
 		if (local.message) add('error', local.message);
 		if (state.refused) add('error', state.refused);
-		if (!getTransport()) add('info', s('first_steps'));
+		if (state.phase === 'idle' && local.busyName === null) add('info', s(getTransport() ? 'next_steps' : 'first_steps'));
 		if (state.phase === 'running' && state.settings && !state.settings.auto) add('warning', s('alert_auto_off'), ['turn-on', s('turn_on'), () => controller.saveSettings({ auto: true })]);
 		if (local.busyName !== null) add('warning', s('busy', local.busyName), ['takeover', s('take_over'), () => start(true)]);
 		if (state.phase === 'logged_out') add('error', s('alert_logged_out'), ['login', s('log_in'), () => window.open(config.urls.login, '_blank')]);
@@ -238,15 +240,14 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 	}
 
 	const jobText = (job) => {
-		const reason = job.state === 'dismissed' ? { order_cancelled: s('reason_cancelled'), order_missing: s('reason_missing') }[job.error_code] ?? s('reason_skipped') : '';
+		const reason = job.state === 'dismissed' ? { order_cancelled: s('reason_cancelled'), order_missing: s('reason_missing') }[job.error_code] : '';
 		return s(`state_${job.state}`) + (reason ? ` (${reason})` : '');
 	};
 
 	const told = new Map();
 	function announce() {
-		const news = state.jobs.filter((job) => told.has(job.id) && told.get(job.id) !== job.state).map((job) => s('order_is', job.order_number, jobText(job)));
+		news.push(...state.jobs.filter((job) => told.has(job.id) && told.get(job.id) !== job.state).map((job) => s('order_is', job.order_number, jobText(job))));
 		state.jobs.forEach((job) => told.set(job.id, job.state));
-		if (news.length) nodes.live.textContent = news.join('. ');
 	}
 
 	function renderJobs() {
@@ -325,13 +326,25 @@ export function createUi({ root, config, controller, methods, env, getDevice, ge
 		});
 	}
 
+	let toldFeedback = '';
 	function render() {
+		news = [];
 		renderHeader();
 		renderAlerts();
 		renderTest();
 		renderAuto();
 		renderPanel();
 		renderJobs();
+		if (news.length) nodes.live.textContent = news.join('. ');
+		// Settings come first until the station starts, then the queue does.
+		const [first, second] = state.phase === 'idle' ? [nodes.panel, nodes.jobs] : [nodes.jobs, nodes.panel];
+		if (first.nextSibling !== second) root.append(state.phase === 'idle' ? nodes.jobs : nodes.panel);
+		// The settings may be far below the place that answers their buttons.
+		const feedback = JSON.stringify([local.message, state.refused, local.test]);
+		if (feedback !== toldFeedback && local.panel && (local.message || state.refused || local.test)) {
+			(local.test && !local.message && !state.refused ? nodes.test : nodes.alerts).scrollIntoView({ block: 'nearest' });
+		}
+		toldFeedback = feedback;
 	}
 	controller.onChange(render);
 	render();

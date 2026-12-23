@@ -45,7 +45,8 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	t.eq(await key(fresh, 'start').count(), 0, 'says what to do first, instead of a button that does nothing');
 	await key(fresh, 'method-bluetooth').check();
 	await key(fresh, 'start').waitFor();
-	t.ok(true, 'Start shows up once it can work');
+	t.ok(await fresh.getByText('Not printing yet').isVisible(), 'and the next steps stay until it starts');
+	t.ok(await fresh.evaluate(() => Boolean(document.querySelector('.opstation-panel').compareDocumentPosition(document.querySelector('.opstation-jobs')) & 4)), 'the settings come before the queue until then');
 	await fresh.close();
 
 	t.section('station: a new order');
@@ -101,12 +102,29 @@ export default async function ({ t, base, control, call, browser, login, slow })
 	const waiting = await order();
 	await row(page, waiting).waitFor({ timeout: 20_000 * slow });
 	t.ok((await row(page, waiting).textContent()).includes('Waiting'), 'the order waits');
+	await page.setViewportSize({ width: 1280, height: 500 });
+	await key(page, 'panel').click();
+	await key(page, 'not-listed').click();
+	t.ok(await until(page, () => { const r = document.querySelector('.opstation-test').getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), 'the answer to a button in the settings comes into view');
+	await key(page, 'test-close').click();
+	await key(page, 'panel').click();
+	await page.setViewportSize({ width: 1280, height: 900 });
 	await row(page, waiting).getByRole('button', { name: 'Don’t print' }).click();
-	await row(page, waiting).getByText('Not printed (skipped)').waitFor();
+	await row(page, waiting).getByText('Skipped').waitFor();
 	t.ok(true, 'Skip ends it');
 	await page.evaluate(() => window.__printer.restore());
 	await page.locator('.opstation-status.is-good').waitFor({ timeout: 20_000 * slow });
 	t.eq(/\bprinted\b/i.test((await page.locator('#opstation-root').innerText()).replace(/not printed/gi, '')), false, 'never claims an order was printed');
+
+	const parked = await call('Queue', 'enqueue', waiting, 'manual', now() - 2400);
+	await row(page, waiting).getByText('Waiting').waitFor({ timeout: 20_000 * slow });
+	await c1.setOffline(true);
+	await page.getByText('No connection to your site').first().waitFor({ timeout: 30_000 * slow });
+	await call('Queue', 'dismiss', parked.id, 'skipped', now());
+	await c1.setOffline(false);
+	await page.locator('.opstation-status.is-good').waitFor({ timeout: 60_000 * slow });
+	const heard = await page.locator('.opstation [aria-live]').textContent();
+	t.ok(heard.includes('Connected to') && heard.includes(`#${waiting}`), 'the status and an order that change together are both announced');
 
 	t.section('station: size, keyboard and focus');
 	await key(page, 'panel').click();

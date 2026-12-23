@@ -279,8 +279,8 @@ msgstr "Mostrar todos os aparelhos"
 msgid "Don’t print"
 msgstr "Não imprimir"
 
-msgid "Not printed"
-msgstr "Não impresso"
+msgid "Skipped"
+msgstr "Pulado"
 
 msgid "Start"
 msgstr "Iniciar"
@@ -426,8 +426,8 @@ msgstr "Ligar"
 msgid "Waiting for new orders."
 msgstr "Esperando novos pedidos."
 
-msgid "skipped"
-msgstr "pulado"
+msgid "Not printing yet. Press Test print to try the printer, then press Start."
+msgstr "Ainda não está imprimindo. Aperte Imprimir teste para experimentar a impressora e depois Iniciar."
 
 msgid "Experimental: works with a simulated printer, not yet confirmed on real ones. Run a test print first."
 msgstr "Experimental: funciona com impressora simulada, ainda sem confirmação em impressoras reais. Imprima um teste antes."

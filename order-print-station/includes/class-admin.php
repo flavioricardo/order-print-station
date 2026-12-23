@@ -90,6 +90,7 @@ final class Admin {
 			'auto'                  => __( 'Print new orders automatically', 'order-print-station' ),
 			'keep_open'             => __( 'Keep this page open and the screen on. It beeps when something needs you.', 'order-print-station' ),
 			'first_steps'           => __( 'Set up this device: 1. Choose how it prints, below. 2. Press Test print. 3. Press Start.', 'order-print-station' ),
+			'next_steps'            => __( 'Not printing yet. Press Test print to try the printer, then press Start.', 'order-print-station' ),
 			'alert_auto_off'        => __( 'Automatic printing is off. New orders will not print by themselves.', 'order-print-station' ),
 			'turn_on'               => __( 'Turn it on', 'order-print-station' ),
 			'waiting_orders'        => __( 'Waiting for new orders.', 'order-print-station' ),
@@ -119,8 +120,7 @@ final class Admin {
 			'state_needs_tap'       => __( 'Press Print', 'order-print-station' ),
 			'state_retrying'        => __( 'Did not go through. Trying again.', 'order-print-station' ),
 			'state_failed'          => __( '✗ NOT PRINTED', 'order-print-station' ),
-			'state_dismissed'       => __( 'Not printed', 'order-print-station' ),
-			'reason_skipped'        => __( 'skipped', 'order-print-station' ),
+			'state_dismissed'       => __( 'Skipped', 'order-print-station' ),
 			'reason_cancelled'      => __( 'the order was cancelled', 'order-print-station' ),
 			'reason_missing'        => __( 'the order was deleted', 'order-print-station' ),
 			/* translators: 1: order number, 2: state, such as "Sent to printer". */
