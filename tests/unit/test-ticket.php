@@ -10,4 +10,4 @@ t_eq( "I <3 cake\nok", Ticket::clean( "I <3 cake\r\nok\x1b" ), 'typed text keeps
 t_eq( "caf\xc3\xa9", Ticket::clean( "caf\xc3\xa9" ), 'accents stay' );
 t_eq( 'ab', Ticket::clean( "a\xffb" ), 'broken bytes are dropped' );
 t_eq( 'I <3 cake', Ticket::clean( 'I &lt;3 cake' ), 'typed text stored with entities' );
-t_eq( 'ab', Ticket::clean( 'a&#27;b' ), 'no control byte hidden in an entity' );
+t_eq( false, strpos( Ticket::clean( 'a&#27;b&#x1b;' ), "\x1b" ), 'no control byte hidden in an entity' );

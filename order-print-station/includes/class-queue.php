@@ -280,6 +280,12 @@ final class Queue {
 		return 1 === $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'dismissed', error_code = %s, updated_at = %d WHERE id = %d AND state IN ('waiting','retrying','needs_tap','failed')", self::table(), $reason, $now, $id ) );
 	}
 
+	/** Skips a job its claimer found should not print. */
+	public static function drop( int $id, string $token, string $reason, int $now ): bool {
+		global $wpdb;
+		return 1 === $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = 'dismissed', error_code = %s, updated_at = %d WHERE id = %d AND lease_token = %s AND state = 'sending'", self::table(), $reason, $now, $id, $token ) );
+	}
+
 	/** Skips everything that waited too long to print without asking. */
 	public static function dismiss_old( int $now ): int {
 		global $wpdb;
@@ -306,7 +312,7 @@ final class Queue {
 	/** Unfinished jobs, plus those finished in the last 24 hours. Newest first. */
 	public static function visible( int $now ): array {
 		global $wpdb;
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE state NOT IN ('sent','dismissed') OR updated_at >= %d ORDER BY CASE WHEN state IN ('sent','dismissed') THEN 1 ELSE 0 END, id DESC LIMIT 100", self::table(), $now - DAY_IN_SECONDS ), ARRAY_A );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE state NOT IN ('sent','dismissed') OR updated_at >= %d ORDER BY CASE WHEN state IN ('sent','dismissed') THEN 1 ELSE 0 END, id DESC LIMIT 50", self::table(), $now - DAY_IN_SECONDS ), ARRAY_A );
 		$jobs = array_map( array( self::class, 'job' ), $rows );
 		usort(
 			$jobs,

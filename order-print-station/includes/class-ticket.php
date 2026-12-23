@@ -121,7 +121,7 @@ final class Ticket {
 	}
 
 	/** Orders without a shipping method say nothing: guessing would mislead the kitchen. */
-	private static function service( \WC_Order $order ): ?string {
+	public static function service( \WC_Order $order ): ?string {
 		$service = null;
 		foreach ( $order->get_shipping_methods() as $method ) {
 			if ( ! in_array( $method->get_method_id(), array( 'local_pickup', 'pickup_location' ), true ) ) {

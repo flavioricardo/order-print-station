@@ -167,6 +167,25 @@ add_action(
 				$order->set_status( $body['status'] );
 				$order->save();
 				break;
+			case 'user':
+				if ( ! username_exists( $body['login'] ) ) {
+					$user = wp_insert_user(
+						array(
+							'user_login' => $body['login'],
+							'user_pass'  => 'password',
+							'user_email' => $body['login'] . '@example.com',
+							'role'       => $body['role'],
+						)
+					);
+				}
+				break;
+			case 'admin-locale':
+				update_user_meta( 1, 'locale', $body['locale'] );
+				break;
+			case 'delete-order':
+				$order = wc_get_order( $body['id'] );
+				$order->delete( ! empty( $body['force'] ) );
+				break;
 			case 'delete-post':
 				wp_delete_post( $body['id'], true );
 				break;

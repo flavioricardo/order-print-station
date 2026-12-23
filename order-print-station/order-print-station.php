@@ -51,5 +51,6 @@ add_action(
 		}
 		Queue::maybe_install();
 		Intake::register();
+		Rest::register();
 	}
 );
