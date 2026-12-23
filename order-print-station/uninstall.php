@@ -11,7 +11,7 @@ function opstation_uninstall_site(): void {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'opstation_jobs' ) );
-	foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_last_email', 'opstation_db_version' ) as $opstation_option ) {
+	foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_unpaid', 'opstation_last_email', 'opstation_db_version' ) as $opstation_option ) {
 		delete_option( $opstation_option );
 	}
 }

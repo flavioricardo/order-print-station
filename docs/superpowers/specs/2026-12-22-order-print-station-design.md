@@ -106,7 +106,8 @@ Print new orders automatically  [on]
 
 - **Automática:** interruptor da loja, desligado na instalação. Ligado, cada
   pedido que chega a um status escolhido entra uma vez. Padrão: `processing`;
-  `on-hold` é opcional (Claude). Pedido anterior à ativação não entra.
+  `on-hold` é opcional (Claude). Pedido pago antes da ativação
+  não entra; feito antes e pago depois entra, até 30 dias após ser feito.
 - **Manual:** botão "Print" na tela e na lista de pedidos do WooCommerce. Vai
   para a fila, e a estação imprime. Sem estação ativa, o pedido
   entra na fila do mesmo jeito e o botão avisa que só sai quando a estação

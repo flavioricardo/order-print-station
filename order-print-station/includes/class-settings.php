@@ -31,10 +31,11 @@ final class Settings {
 		$settings = self::get();
 		if ( isset( $changes['auto'] ) ) {
 			$auto = (bool) $changes['auto'];
-			// Orders from before this moment never print by themselves.
+			// Orders paid before this moment never print by themselves.
 			if ( $auto && ! $settings['auto'] ) {
 				$settings['auto_since']   = $now;
 				$settings['status_since'] = array();
+				Intake::remember_unpaid( $now );
 			}
 			$settings['auto'] = $auto;
 		}

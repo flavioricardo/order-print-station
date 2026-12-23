@@ -68,7 +68,7 @@ The warning e-mail goes to whoever receives WooCommerce's New order e-mail, sent
 1. Install and activate the plugin. WooCommerce must be active.
 2. On the device next to the printer, open WooCommerce > Print Station.
 3. Choose how that device prints, then press Test print and answer what came out.
-4. Turn on "Print new orders automatically". Orders placed before that are left alone.
+4. Turn on "Print new orders automatically". Orders paid before that are left alone.
 5. Press Start and leave the page open.
 
 == Screenshots ==
@@ -84,7 +84,7 @@ The warning e-mail goes to whoever receives WooCommerce's New order e-mail, sent
 
 = Which orders print automatically? =
 
-Orders that reach the Processing status, once each. You can add orders on hold, such as bank transfers that are not paid yet.
+Orders that reach the Processing status, once each. An order placed before you turned automatic printing on prints too if it is paid afterwards, up to 30 days after it was placed. You can add orders on hold, such as bank transfers that are not paid yet.
 
 = Where is the Print button? =
 
