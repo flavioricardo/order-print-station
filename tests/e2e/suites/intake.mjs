@@ -19,7 +19,26 @@ export default async function ({ t, base, control, call }) {
 	t.eq((await jobs(id)).length, 0, 'nothing is queued on a fresh install');
 
 	t.section('intake: on');
-	const old = await order({ status: 'pending', age: 3600 });
+	// A real product: WooCommerce only dates the payment of an order that has something to prepare.
+	const items = [{ name: 'Cake', product: (await control('shop')).product }];
+	const old = await order({ status: 'pending', age: 3600, items });
+	const undated = await order({ status: 'pending', age: 3600 });
+	const oldHold = await order({ status: 'pending', age: 3600, items });
+	const ancient = await order({ status: 'pending', age: 31 * DAY, items });
+	const paidBefore = await order({ status: 'processing', age: 3600, items });
+	await control('paid', { id: paidBefore, age: 1800 });
+	const handled = await order({ status: 'processing', age: 3600 });
+	const undone = await order({ status: 'processing', age: 3600 });
+	const missed = await order({ status: 'pending', age: 3600 });
+	const held = await order({ status: 'on-hold', age: 3600 });
+	const failed = await order({ status: 'failed', age: 3600 });
+	const open = await order({ status: 'checkout-draft', age: 3600 });
+	const manual = await order({ status: 'auto-draft', age: 3600 });
+	const expired = await order({ status: 'cancelled', age: 3600 });
+	const { hpos } = await control('dump');
+	const typing = hpos ? null : (await control('post-draft')).id;
+	const parked = await order({ status: 'on-hold', age: 3600, items });
+	await control('paid', { id: parked, age: 1800 });
 	const on = await settings({ auto: true });
 	t.ok(on.auto_since > 0, 'records when it was turned on');
 	t.eq((await settings({ auto: true }, now())).auto_since, on.auto_since, 'turning on twice keeps the first time');
@@ -33,7 +52,34 @@ export default async function ({ t, base, control, call }) {
 	id = await order({ status: 'processing' });
 	t.eq((await jobs(id)).length, 1, 'an order created as processing enters');
 	await status(old, 'processing');
-	t.eq((await jobs(old)).length, 0, 'an order from before stays out');
+	t.eq((await jobs(old)).length, 1, 'an order from before enters when it is paid');
+	await status(undated, 'processing');
+	t.eq((await jobs(undated)).length, 1, 'even when WooCommerce keeps no payment date');
+	await status(paidBefore, 'completed');
+	await status(paidBefore, 'processing');
+	t.eq((await jobs(paidBefore)).length, 0, 'an order paid before stays out, even if it comes back');
+	await status(ancient, 'processing');
+	t.eq((await jobs(ancient)).length, 0, 'an order placed over 30 days ago stays out, even if paid now');
+	for (const [one, name] of [[held, 'on hold'], [failed, 'failed'], [open, 'an open checkout'], [manual, 'being typed in wp-admin'], [expired, 'cancelled for taking too long'], ...(typing ? [[typing, 'a WordPress draft']] : [])]) {
+		await status(one, 'processing');
+		t.eq((await jobs(one)).length, 1, `so does one that was ${name}`);
+	}
+	await status(parked, 'processing');
+	t.eq((await jobs(parked)).length, 0, 'an order already paid that was on hold stays out');
+	for (const step of ['on-hold', 'pending', 'processing']) await status(handled, step);
+	t.eq((await jobs(handled)).length, 0, 'an order handled before, with no payment date, stays out when it comes back');
+	for (const step of ['completed', 'processing']) await status(undone, step);
+	t.eq((await jobs(undone)).length, 0, 'also when it comes back from completed');
+	const imported = [await order({ status: 'processing', age: 3600 }), await order({ status: 'processing', age: 3600, items })];
+	await control('drop-table');
+	await status(missed, 'processing');
+	await call('Queue', 'install');
+	// The database errors above were on purpose.
+	await control('clear-log');
+	await call('Intake', 'catch_up', now());
+	t.eq((await jobs(missed)).length, 1, 'an order from before that failed to enter when paid is recovered');
+	t.eq([(await jobs(paidBefore)).length, (await jobs(handled)).length], [0, 0], 'the sweep leaves the others from before alone');
+	for (const one of imported) t.eq((await jobs(one)).length, 0, 'an old order imported as already paid stays out');
 	const ref = await control('refund', { id });
 	t.eq((await jobs(ref.id)).length, 0, 'a refund stays out');
 
@@ -43,6 +89,10 @@ export default async function ({ t, base, control, call }) {
 	await settings({ statuses: ['processing', 'on-hold'] });
 	id = await order({ status: 'on-hold' });
 	t.eq((await jobs(id)).length, 1, 'on-hold enters when chosen');
+	await status(oldHold, 'on-hold');
+	t.eq((await jobs(oldHold)).length, 0, 'an unpaid order from before stays out on hold');
+	await status(oldHold, 'processing');
+	t.eq((await jobs(oldHold)).length, 1, 'and enters when it is paid');
 	await status(id, 'processing');
 	t.eq((await jobs(id)).length, 1, 'and only once');
 

@@ -173,7 +173,7 @@ add_action(
 				if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}opstation_jobs'" ) ) {
 					$wpdb->query( "DELETE FROM {$wpdb->prefix}opstation_jobs" );
 				}
-				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale', 'e2e_translated' ) as $name ) {
+				foreach ( array( 'opstation_settings', 'opstation_station', 'opstation_seen', 'opstation_last_catch_up', 'opstation_unpaid', 'opstation_last_email', 'e2e_clock', 'e2e_mails', 'e2e_ticket_filter', 'e2e_ticket_throws', 'e2e_ticket_locale', 'e2e_translated' ) as $name ) {
 					delete_option( $name );
 				}
 				break;
@@ -191,6 +191,15 @@ add_action(
 			case 'status':
 				$order = wc_get_order( $body['id'] );
 				$order->set_status( $body['status'] );
+				$order->save();
+				break;
+			case 'post-draft':
+				// What Add order leaves behind with orders stored as posts.
+				$out = array( 'id' => wp_insert_post( array( 'post_type' => 'shop_order', 'post_status' => 'auto-draft' ) ) );
+				break;
+			case 'paid':
+				$order = wc_get_order( $body['id'] );
+				$order->set_date_paid( \OrderPrintStation\Clock::now() - (int) $body['age'] );
 				$order->save();
 				break;
 			case 'user':
