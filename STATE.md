@@ -23,7 +23,6 @@
 ## Pendências
 
 - [ ] **Responder ao e-mail da análise do WordPress.org** (assunto "[WordPress Plugin Directory] Review in Progress: Order Print Station for WooCommerce"; olhar o spam). Correção vai por "Upload updated plugin" em wordpress.org/plugins/developers/add, sem reenviar do zero | [humano] caixa de e-mail e login
-- [ ] **Subir o zip novo em "Upload updated plugin"**: o enviado em 2026-12-23 ainda não imprime pedido feito antes de ligar o automático e pago depois | [humano] login
 - [ ] Depois da aprovação: publicar no SVN o plugin e as peças de `.wordpress-org/` na pasta `assets/`
 - [ ] **Testar a Mprinter-58MMB em "Bluetooth direto"** no Cardápio Zap (Chrome do Android) e anotar se aparece e imprime | [humano] impressora dele
 - [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
