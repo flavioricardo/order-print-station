@@ -28,6 +28,10 @@ final class Watchdog {
 	}
 
 	public static function schedule(): void {
+		// wp-admin calls admin-ajax.php in the background: one still running would bring the tasks back after deactivation.
+		if ( wp_doing_ajax() ) {
+			return;
+		}
 		foreach ( self::SCHEDULE as $hook => $every ) {
 			if ( ! as_has_scheduled_action( $hook, array(), self::GROUP ) ) {
 				as_schedule_recurring_action( time() + $every, $every, $hook, array(), self::GROUP, true );

@@ -110,6 +110,12 @@ export default async function ({ t, base, control, call, browser, login }) {
 	t.section('admin: schedule, deactivation and uninstall');
 	await page.goto(dashboard);
 	t.eq((await control('leftovers')).scheduled, ['opstation_check', 'opstation_cleanup'], 'both tasks are scheduled');
+	// wp-admin calls admin-ajax.php in the background, also while the plugin is being turned off.
+	await call('Watchdog', 'unschedule');
+	await fetch(`${base}/wp-admin/admin-ajax.php?action=opstation-none`);
+	t.eq((await control('leftovers')).scheduled, [], 'a background request does not bring the tasks back');
+	await page.goto(dashboard);
+	t.eq((await control('leftovers')).scheduled, ['opstation_check', 'opstation_cleanup'], 'opening wp-admin does');
 	await control('plugin', { slug, active: false });
 	const off = await control('leftovers');
 	t.eq([off.scheduled, off.table], [[], true], 'deactivating stops the tasks and keeps the queue');
