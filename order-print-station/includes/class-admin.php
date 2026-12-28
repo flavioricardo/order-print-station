@@ -43,7 +43,7 @@ final class Admin {
 		if ( $screen && 'woocommerce_page_' . self::PAGE === $screen->id ) {
 			self::station_assets();
 		}
-		if ( $screen && in_array( $screen->id, array( 'woocommerce_page_wc-orders', 'edit-shop_order' ), true ) ) {
+		if ( $screen && in_array( $screen->id, array( 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order' ), true ) ) {
 			wp_add_inline_style( 'woocommerce_admin_styles', '.wc-action-button.opstation-print::after{font-family:dashicons;content:"\f193"}' );
 		}
 	}
