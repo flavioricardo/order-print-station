@@ -88,10 +88,10 @@ final class Watchdog {
 		);
 	}
 
+	/** Only on the Dashboard and among the orders. Goes away once the orders print or are skipped. */
 	public static function notice(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only checks which page is open.
-		$page = sanitize_key( $_GET['page'] ?? '' );
-		if ( Admin::PAGE === $page || ! Rest::can() || ! self::is_late( Clock::now() ) ) {
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order', 'shop_order' ), true ) || ! Rest::can() || ! self::is_late( Clock::now() ) ) {
 			return;
 		}
 		wp_admin_notice(

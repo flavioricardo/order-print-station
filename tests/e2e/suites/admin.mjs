@@ -84,6 +84,12 @@ export default async function ({ t, base, control, call, browser, login }) {
 	await page.goto(dashboard);
 	t.ok((await notice()).includes('2 orders are waiting to be printed'), 'alert in wp-admin');
 	t.eq(await page.locator('.notice a[href*="page=order-print-station"]').count(), 1, 'with a link to the station');
+	await page.goto(`${base}/wp-admin/admin.php?page=wc-orders`);
+	t.ok((await notice()).includes('waiting to be printed'), 'also among the orders');
+	for (const other of ['plugins.php', 'edit.php', 'options-general.php']) {
+		await page.goto(`${base}/wp-admin/${other}`);
+		t.ok(!(await notice()).includes('waiting to be printed'), `not on ${other}`);
+	}
 	await page.goto(`${base}/wp-admin/admin.php?page=order-print-station`);
 	t.ok(!(await notice()).includes('waiting to be printed'), 'not on the station itself');
 	await control('clock', { offset: 0 });
