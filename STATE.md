@@ -8,22 +8,22 @@
 
 ## Status
 
-- **Fase:** primeira versão completa na `main`. Versão 0.1.0 enviada ao WordPress.org em 2026-12-23, slug `order-print-station`, aguardando análise. Falta papel.
-- **No ar:** nada.
+- **Fase:** versão 0.1.0 aprovada e publicada no WordPress.org em 2026-12-31. Falta papel.
+- **No ar:** https://wordpress.org/plugins/order-print-station/ (SVN https://plugins.svn.wordpress.org/order-print-station; cópia de trabalho local em `../order-print-station-svn`, fora deste repo).
 
 ## Decisões
 
 - Objetivo é visibilidade do Flávio como dev WordPress; plugin inteiro grátis, GPL, sem conta nem serviço externo. Spec e plano em `docs/superpowers/`.
 - A tela diz "Sent to printer", nunca "Printed": o navegador não sabe se saiu papel.
 - Só vira "Tested" no readme o que passou em papel (`docs/paper-tests.md`).
-- Peças da página do WordPress.org em `.wordpress-org/` (vão pro `assets/` do SVN após a aprovação, não no zip); `tools/make-assets.mjs` redesenha ícone e banners.
+- Peças da página do WordPress.org em `.wordpress-org/` (vão pro `assets/` do SVN, não no zip); `tools/make-assets.mjs` redesenha ícone e banners.
+- Versão nova: subir `Version` e `Stable tag`, PR, `npm run build:zip`, conteúdo do zip em `trunk/`, `svn cp trunk tags/X.Y.Z`, um commit só. Não passa por análise de novo.
 - Tradução pt_BR fica fora do pacote, em `languages/` na raiz.
 - Testes não exigem PHP nem Docker: WASM e WordPress Playground (SQLite). Reserva concorrente em MySQL só roda no CI.
 
 ## Pendências
 
-- [ ] **Aguardar a análise manual do WordPress.org** (zip e resposta à pré-análise enviados em 2026-12-28; a próxima mensagem vem na mesma conversa "[WordPress Plugin Directory] Review in Progress: Order Print Station for WooCommerce"; olhar o spam; não cobrar antes de um mês). Correção vai por "Upload updated plugin" em wordpress.org/plugins/developers/add mais resposta curta nessa conversa | [humano] caixa de e-mail e login
-- [ ] Depois da aprovação: publicar no SVN o plugin e as peças de `.wordpress-org/` na pasta `assets/`
+- [ ] **Importar a tradução pt_BR** (`languages/order-print-station-pt_BR.po`) em https://translate.wordpress.org/projects/wp-plugins/order-print-station; as sugestões dependem de aprovação de um editor de pt_BR | [humano] login
 - [ ] **Testar a Mprinter-58MMB em "Bluetooth direto"** no Cardápio Zap (Chrome do Android) e anotar se aparece e imprime | [humano] impressora dele
 - [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
 - [ ] Conferir `ci`, `e2e` e `mysql` verdes no último commit do PR antes de mergear (não há MySQL local)
