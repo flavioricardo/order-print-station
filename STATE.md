@@ -23,8 +23,9 @@
 
 ## Pendências
 
-- [ ] **Importar a tradução pt_BR** (`languages/order-print-station-pt_BR.po`) em https://translate.wordpress.org/projects/wp-plugins/order-print-station; as sugestões dependem de aprovação de um editor de pt_BR | [humano] login
+- [ ] **Aprovar a tradução pt_BR**: 141 textos importados aguardam revisão em https://translate.wordpress.org/locale/pt-br/default/wp-plugins/order-print-station/. Pedido de PTE enviado em 2026-12-31 em https://br.wordpress.org/team/ (moderação; não cobrar no Slack). Aceito o pedido, o Flávio aprova os textos; o pacote pt_BR sai com 90% aprovado | [humano] equipe pt_BR
 - [ ] **Testar a Mprinter-58MMB em "Bluetooth direto"** no Cardápio Zap (Chrome do Android) e anotar se aparece e imprime | [humano] impressora dele
 - [ ] **Testes em papel** com o roteiro de `docs/paper-tests.md`, num site HTTPS de teste | [humano] impressora dele
 - [ ] Conferir `ci`, `e2e` e `mysql` verdes no último commit do PR antes de mergear (não há MySQL local)
+- [ ] `e2e (7.4)` caiu uma vez em 2026-12-31: login do cliente em `tests/e2e/suites/admin.mjs` passou dos 30 s padrão; passou ao repetir. Se voltar, usar o limite de 90 s que `tests/e2e/run.mjs` já usa no login
 - [ ] Menores deixados pela revisão: `°` sai `?`; clique duplo no mesmo milissegundo pode imprimir duas vezes sem marca; resposta 4xx ao concluir gera segunda via marcada; `iconv` sem alternativa; reconexão Bluetooth sem limite de tempo; som do alerta pode não voltar depois de o celular dormir; lista mostra 50 linhas
